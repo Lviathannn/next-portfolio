@@ -1,5 +1,6 @@
 import { projectCardProps } from "@/@types/type";
-import { GithubIcon, Link2 } from "lucide-react";
+import { GithubIcon } from "@/components/ui/BrandIcons";
+import { Link2 } from "lucide-react";
 import ServeImage from "../../ui/ServeImage";
 
 export default function ProjectCard({

@@ -1,14 +1,16 @@
 import { LinksType, ProjectType, SkillType } from "@/@types/type";
 import {
+  GithubIcon as Github,
+  InstagramIcon as Instagram,
+  LinkedinIcon as Linkedin,
+  YoutubeIcon as Youtube,
+} from "@/components/ui/BrandIcons";
+import {
   Code2,
   Coffee,
-  Github,
   Home,
-  Instagram,
-  Linkedin,
   LucideIcon,
   Terminal,
-  Youtube,
 } from "lucide-react";
 
 export const menuItems: LinksType = [

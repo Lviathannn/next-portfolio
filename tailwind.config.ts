@@ -19,7 +19,7 @@ module.exports = {
     extend: {
       colors: {
         primary: "#0c0d11",
-        dark: "#1a1b20 ",
+        dark: "#1a1b20",
         accent_primary: "#2dd4bf",
         accent_secondary: "#34d399",
         accent_hover: "#0f766e",
@@ -43,7 +43,7 @@ module.exports = {
         },
         scaleUp: {
           "0%, 100%": { transform: "scale(1)", opacity: 0.2 },
-          "50%": { transform: "scale(1.2) ", opacity: 1 },
+          "50%": { transform: "scale(1.2)", opacity: 1 },
         },
       },
       animation: {

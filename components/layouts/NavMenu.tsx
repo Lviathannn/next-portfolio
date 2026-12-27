@@ -21,28 +21,31 @@ export function NavMenu() {
     <NavigationMenu>
       <NavigationMenuList>
         <NavigationMenuItem>
-          <Link href="/" legacyBehavior passHref>
-            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-              Home
-            </NavigationMenuLink>
-          </Link>
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/">Home</Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuTrigger>About Me</NavigationMenuTrigger>
           <NavigationMenuContent className="max-w-xs text-slate-500 hover:cursor-pointer dark:bg-primary dark:text-white">
             <ul className="flex max-w-xs flex-col gap-5 p-2">
               {aboutLinks.map((link) => (
-                <Link href={link.href} key={link.title} legacyBehavior passHref>
-                  <li className="flex w-[200px] items-center gap-3 rounded-md bg-transparent p-2 hover:bg-slate-100 dark:hover:bg-dark">
-                    <link.Icon size={25} />
-                    <div className="">
-                      <h3 className="text-sm font-semibold">{link.title}</h3>
-                      <p className="line-clamp-2 max-w-xs text-xs">
-                        {link.description}
-                      </p>
-                    </div>
-                  </li>
-                </Link>
+                <li key={link.title}>
+                  <NavigationMenuLink asChild>
+                    <Link
+                      href={link.href}
+                      className="flex w-[200px] items-center gap-3 rounded-md bg-transparent p-2 hover:bg-slate-100 dark:hover:bg-dark"
+                    >
+                      <link.Icon size={25} />
+                      <div className="">
+                        <h3 className="text-sm font-semibold">{link.title}</h3>
+                        <p className="line-clamp-2 max-w-xs text-xs">
+                          {link.description}
+                        </p>
+                      </div>
+                    </Link>
+                  </NavigationMenuLink>
+                </li>
               ))}
             </ul>
           </NavigationMenuContent>

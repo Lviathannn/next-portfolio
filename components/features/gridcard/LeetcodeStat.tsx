@@ -53,7 +53,7 @@ export default async function LeetcodeStat({}: Props) {
                   key={question.difficulty}
                   difficulty={question.difficulty}
                   solved={
-                    data.matchedUser.submitStatsGlobal.acSubmissionNum.find(
+                    data?.matchedUser?.submitStatsGlobal.acSubmissionNum.find(
                       (submission) =>
                         submission.difficulty === question.difficulty,
                     )?.count || 0

@@ -17,7 +17,7 @@ export default async function LanguageSkills() {
 
   return (
     <>
-      {data.skills.map((skill) => (
+      {data?.skills.map((skill) => (
         <SkillsCard key={skill.id} title={skill.title} logo={skill.image.url} />
       ))}
     </>

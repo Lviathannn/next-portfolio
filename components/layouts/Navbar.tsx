@@ -2,7 +2,14 @@
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import Link from "next/link";
 import { AlignLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { menuItems } from "@/constants/dummy";
 import { NavMenu } from "./NavMenu";
 import { usePathname } from "next/navigation";
@@ -14,27 +21,44 @@ import { cn } from "@/utils/utils";
 
 type Props = {};
 
+function subscribeScroll(callback: () => void) {
+  document.addEventListener("scroll", callback, { passive: true });
+  return () => {
+    document.removeEventListener("scroll", callback);
+  };
+}
+
+function getIsAtTopSnapshot() {
+  return window.scrollY === 0;
+}
+
+function getIsAtTopServerSnapshot() {
+  return true;
+}
+
 export default function Navbar({}: Props) {
-  const [isAtTop, setIsAtTop] = useState<boolean>(true);
-  const [open, setOpen] = useState<boolean>(false);
+  const isAtTop = useSyncExternalStore(
+    subscribeScroll,
+    getIsAtTopSnapshot,
+    getIsAtTopServerSnapshot,
+  );
+  const [openPathname, setOpenPathname] = useState<string | null>(null);
   const screenWidth = useViewportWidth();
   const pathname = usePathname();
+  const open = openPathname === pathname;
+  const setOpen: Dispatch<SetStateAction<boolean>> = useCallback(
+    (value) => {
+      setOpenPathname((prev) => {
+        const isCurrentlyOpen = prev === pathname;
+        const nextOpen =
+          typeof value === "function" ? value(isCurrentlyOpen) : value;
+        return nextOpen ? pathname : null;
+      });
+    },
+    [pathname],
+  );
   const darkMode = useThemeStore((state) => state.darkMode);
   const { setTheme } = useTheme();
-
-  useEffect(() => {
-    setIsAtTop(window.scrollY === 0);
-    const handleScroll = () => {
-      setIsAtTop(window.scrollY === 0);
-    };
-
-    document.addEventListener("scroll", handleScroll);
-    setOpen(false);
-
-    return () => {
-      document.removeEventListener("scroll", handleScroll);
-    };
-  }, [pathname]);
 
   useEffect(() => {
     if (darkMode) {

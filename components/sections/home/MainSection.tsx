@@ -27,7 +27,7 @@ export default function MainSection({}: Props) {
             Transforming Pixels into Poetry, Conjuring Captivating Web Journeys
             as a Front-End Wizard
           </p>
-          <Button className="!dark:text-dark mt-5 flex items-center gap-2 !bg-accent_primary shadow-2xl hover:!bg-accent_hover">
+          <Button className="mt-5 flex items-center gap-2 !bg-accent_primary shadow-2xl hover:!bg-accent_hover dark:!text-dark">
             <a href="/myCV.pdf" download="myCV.pdf" className="flex gap-3">
               Download CV
               <Download size={18} />

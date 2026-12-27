@@ -3,12 +3,13 @@ import Blob from "@/components/ui/Blob";
 import SectionTitle from "@/components/ui/SectionTitle";
 
 type Props = {
-  searchParams: {
-    filter: "language" | "library" | "tools";
-  };
+  searchParams: Promise<{
+    filter?: "language" | "library" | "tools";
+  }>;
 };
 
-export default function page({ searchParams }: Props) {
+export default async function page({ searchParams }: Props) {
+  const { filter } = await searchParams;
   return (
     <main className="px-container py-container min-h-screen">
       <section className="flex flex-col items-center gap-16">
@@ -17,7 +18,7 @@ export default function page({ searchParams }: Props) {
           title="My Skills"
           tagStyle="text-accent_primary font-bold"
         />
-        <SkillsTabs filter={searchParams.filter || "language"} />
+        <SkillsTabs filter={filter || "language"} />
         <Blob className="fixed -left-20 -top-10 h-64 w-64 bg-accent_primary blur-[90px] lg:-left-44 lg:h-96 lg:w-96 lg:blur-[120px]" />
         <Blob className="fixed -right-20 bottom-0 h-64 w-64 bg-accent_secondary blur-[90px]   lg:-right-60 lg:h-96 lg:w-96 lg:blur-[120px]" />
       </section>

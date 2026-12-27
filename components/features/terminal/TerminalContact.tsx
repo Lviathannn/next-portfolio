@@ -2,8 +2,8 @@ import {
   GithubIcon,
   InstagramIcon,
   LinkedinIcon,
-  PhoneIcon,
-} from "lucide-react";
+} from "@/components/ui/BrandIcons";
+import { PhoneIcon } from "lucide-react";
 import React from "react";
 
 type Props = {};

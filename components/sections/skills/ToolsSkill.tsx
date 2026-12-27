@@ -17,7 +17,7 @@ export default async function ToolsSkills() {
 
   return (
     <>
-      {data.skills.map((skill) => (
+      {data?.skills.map((skill) => (
         <SkillsCard
           key={skill.id}
           title={skill.title}

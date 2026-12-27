@@ -27,7 +27,7 @@ export default async function SkillGridCard({}: Props) {
           className="grid max-h-96 w-full grid-cols-3 gap-5 overflow-auto px-5 sm:max-h-[500px] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
           id="skill"
         >
-          {data.skills.map((skill, index) => (
+          {data?.skills.map((skill, index) => (
             <Suspense key={index} fallback={<CardSkeleton />}>
               <SkillCard imgUrl={skill.image.url} />
             </Suspense>
