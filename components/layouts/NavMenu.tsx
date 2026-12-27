@@ -1,56 +1,40 @@
-import * as React from "react";
-import Link from "next/link";
+"use client";
 
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu";
-import { aboutLinks } from "@/constants/dummy";
-import { Button } from "../ui/button";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MoonIcon } from "lucide-react";
+import { menuItems } from "@/constants/dummy";
+import { Button } from "../ui/button";
 import { useThemeStore } from "@/utils/store/ThemeStore";
+import { cn } from "@/utils/utils";
 
 export function NavMenu() {
+  const pathname = usePathname();
   const toogle = useThemeStore((state) => state.toogleDarkMode);
+
   return (
-    <NavigationMenu>
-      <NavigationMenuList>
-        <NavigationMenuItem>
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/">Home</Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuTrigger>About Me</NavigationMenuTrigger>
-          <NavigationMenuContent className="max-w-xs text-slate-500 hover:cursor-pointer dark:bg-primary dark:text-white">
-            <ul className="flex max-w-xs flex-col gap-5 p-2">
-              {aboutLinks.map((link) => (
-                <li key={link.title}>
-                  <NavigationMenuLink asChild>
-                    <Link
-                      href={link.href}
-                      className="flex w-[200px] items-center gap-3 rounded-md bg-transparent p-2 hover:bg-slate-100 dark:hover:bg-dark"
-                    >
-                      <link.Icon size={25} />
-                      <div className="">
-                        <h3 className="text-sm font-semibold">{link.title}</h3>
-                        <p className="line-clamp-2 max-w-xs text-xs">
-                          {link.description}
-                        </p>
-                      </div>
-                    </Link>
-                  </NavigationMenuLink>
-                </li>
-              ))}
-            </ul>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-      </NavigationMenuList>
+    <nav aria-label="Primary navigation" className="flex items-center gap-2">
+      <ul className="flex items-center gap-1">
+        {menuItems.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <li key={item.name}>
+              <Link
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "inline-flex items-center rounded-md px-4 py-2 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-slate-200/70 text-slate-900 dark:bg-dark dark:text-accent_primary"
+                    : "text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-white dark:hover:bg-dark dark:hover:text-slate-50",
+                )}
+              >
+                {item.name}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
       <Button
         size="icon"
         className="dark:hover:bg-accent_hover ml-1 h-7 w-7 bg-slate-500 hover:bg-slate-500/70 dark:bg-accent_primary dark:text-white"
@@ -59,6 +43,6 @@ export function NavMenu() {
       >
         <MoonIcon size={18} />
       </Button>
-    </NavigationMenu>
+    </nav>
   );
 }

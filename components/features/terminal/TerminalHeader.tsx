@@ -9,15 +9,16 @@ export default function TerminalHeader({ customStyles = "" }: Props) {
   return (
     <div
       className={cn(
-        `mb-2 flex h-5 w-full justify-between px-3 ${customStyles}`,
+        "mb-1.5 flex h-5 w-full items-center justify-between px-3 text-xs",
+        customStyles,
       )}
     >
-      <p className="text-accent_primary flex items-center gap-1 text-sm">
-        <ArrowRight size={15} className="text-accent_3 " />
-        asrul@<span className="text-accent_3">next</span>~
+      <p className="text-accent_primary flex items-center gap-1">
+        <ArrowRight size={13} className="text-accent_secondary" />
+        asrul@<span className="text-accent_secondary">next</span>~
       </p>
-      <p className=" text-accent_primary flex items-center gap-2 text-sm font-light">
-        <span className="-accent_primary flex h-4 w-4 items-center justify-center rounded-full border border text-xs">
+      <p className="text-accent_primary flex items-center gap-1.5 font-light">
+        <span className="border-accent_primary flex h-3.5 w-3.5 items-center justify-center rounded-full border text-[10px]">
           N
         </span>{" "}
         {process.env.NEXT_PUBLIC_NEXT_VERSION}

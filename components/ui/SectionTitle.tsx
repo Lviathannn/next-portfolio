@@ -4,13 +4,19 @@ type Props = {
   title: string;
   className?: string;
   tagStyle?: string;
+  as?: "h1" | "h2";
 };
 
-export default function SectionTitle({ title, className, tagStyle }: Props) {
+export default function SectionTitle({
+  title,
+  className,
+  tagStyle,
+  as: Heading = "h1",
+}: Props) {
   return (
-    <h1 className={cn(className)}>
+    <Heading className={cn(className)}>
       <span className={cn(tagStyle)}>{"[..."}</span> {title}{" "}
       <span className={cn(tagStyle)}>{"]"}</span>
-    </h1>
+    </Heading>
   );
 }

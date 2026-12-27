@@ -1,4 +1,3 @@
-import { Progress } from "@/components/ui/progress";
 import { GridCard } from "./GridCard";
 import { getClient } from "@/services/graphql/ApolloClient";
 import { GET_LEETCODE_STAT } from "@/services/graphql/leetcode-gql";
@@ -25,9 +24,9 @@ export default async function LeetcodeStat({}: Props) {
     }, 0);
 
   return (
-    <GridCard className="relative w-full xl:w-[80%] ">
+    <GridCard className="relative w-full sm:col-start-1 sm:col-end-4">
       <article className="z-10 w-full px-5 py-8">
-        <h1 className="text-accent_primary text-2xl font-semibold">Leetcode</h1>
+        <h1 className="text-2xl font-semibold text-accent_primary">Leetcode</h1>
         <p className="flex items-center gap-2 text-slate-300">
           Rank
           <strong className="flex gap-1 text-lg text-white">

@@ -1,8 +1,20 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
 
+@media (min-width: 1024px) {
+  html {
+    font-size: 105%;
+  }
+}
+
 .px-container {
-  @apply px-5 sm:px-10 md:px-20 xl:px-28;
+  @apply px-5 sm:px-10 md:px-20;
+}
+
+@media (min-width: 1280px) {
+  .px-container {
+    padding-inline: max(12rem, calc((100% - 70rem) / 2));
+  }
 }
 
 .py-container {
@@ -12,8 +24,6 @@
 *::-webkit-scrollbar {
   @apply w-[0px];
 }
-
-
 
 #skill::-webkit-scrollbar {
   @apply w-[5px];
@@ -71,5 +81,45 @@
   }
   100% {
     transform: rotate(0deg);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation-play-state: paused;
+  }
+}
+
+@layer base {
+  .maplibregl-popup-content {
+    @apply bg-transparent! shadow-none! p-0! rounded-none!;
+  }
+  .maplibregl-popup-tip {
+    @apply hidden!;
+  }
+  .maplibregl-ctrl-attrib {
+    @apply rounded-md! border! border-slate-200! bg-white/80! text-slate-600! shadow-sm! dark:border-slate-800! dark:bg-primary/80! dark:text-slate-300!;
+  }
+  .maplibregl-ctrl-attrib a {
+    @apply text-slate-600! dark:text-slate-300!;
+  }
+  .maplibregl-ctrl-attrib a:hover {
+    @apply text-slate-900! dark:text-white!;
+  }
+  .maplibregl-ctrl-attrib-button {
+    @apply bg-transparent! dark:invert;
   }
 }

@@ -12,7 +12,7 @@ export default function Footer({}: Props) {
             Muhammad Asrul Rifa Anwar
           </h2>
           <h3 className="text-primary-text text-medium text-slate-500 dark:text-white">
-            Junior FrontEnd Developer
+            Frontend Engineer
           </h3>
         </div>
         <div className="flex flex-col gap-3">
@@ -53,27 +53,12 @@ export default function Footer({}: Props) {
         <div className="flex flex-col gap-3 text-slate-500 dark:text-white">
           <h2 className="text-primary-text text-xl">Information</h2>
           <div className="text-primary-text flex flex-col gap-1 font-light">
-            <span>Regol - Bandung</span>
+            <span>Banjaranyar - Ciamis</span>
             <span>Jawa Barat - Indonesia</span>
             <span>+6281952801343</span>
-            <span>muhammad.asrul.rifa@gmail.com</span>
+            <span>work.asrul@gmail.com</span>
           </div>
         </div>
-      </div>
-      <div className="text-slate-500 dark:text-white">
-        <p className="border-t-1 pt-10 text-center ">
-          Built With ❤️ and 🧋 in 2023
-        </p>
-        <p className="mt-4 text-center text-sm">
-          Inspired By{" "}
-          <Link
-            href="https://rezaa.me"
-            className="text-teal-600"
-            target="_blank"
-          >
-            @Rezaa
-          </Link>
-        </p>
       </div>
     </footer>
   );

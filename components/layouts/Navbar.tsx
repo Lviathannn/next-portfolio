@@ -13,7 +13,6 @@ import {
 import { menuItems } from "@/constants/dummy";
 import { NavMenu } from "./NavMenu";
 import { usePathname } from "next/navigation";
-import useViewportWidth from "@/hooks/useViewportWidth";
 import ThemeButton from "../ui/ThemeButton";
 import { useThemeStore } from "@/utils/store/ThemeStore";
 import { useTheme } from "next-themes";
@@ -22,14 +21,14 @@ import { cn } from "@/utils/utils";
 type Props = {};
 
 function subscribeScroll(callback: () => void) {
-  document.addEventListener("scroll", callback, { passive: true });
+  window.addEventListener("scroll", callback, { passive: true });
   return () => {
-    document.removeEventListener("scroll", callback);
+    window.removeEventListener("scroll", callback);
   };
 }
 
 function getIsAtTopSnapshot() {
-  return window.scrollY === 0;
+  return window.scrollY <= 0 && document.documentElement.scrollTop <= 0;
 }
 
 function getIsAtTopServerSnapshot() {
@@ -43,7 +42,6 @@ export default function Navbar({}: Props) {
     getIsAtTopServerSnapshot,
   );
   const [openPathname, setOpenPathname] = useState<string | null>(null);
-  const screenWidth = useViewportWidth();
   const pathname = usePathname();
   const open = openPathname === pathname;
   const setOpen: Dispatch<SetStateAction<boolean>> = useCallback(
@@ -71,11 +69,10 @@ export default function Navbar({}: Props) {
   return (
     <header
       className={cn(
-        `px-container fixed top-0 z-40 flex w-full  justify-between py-3 text-white transition-colors duration-700 ${
-          isAtTop
-            ? "bg-transparent"
-            : "bg-slate-200/50 backdrop-blur-xl dark:bg-primary/80"
-        }`,
+        "px-container fixed top-0 z-40 flex w-full items-center justify-between py-3 text-white transition-colors duration-700",
+        isAtTop
+          ? "bg-transparent"
+          : "bg-slate-200/50 backdrop-blur-xl dark:bg-primary/80",
       )}
     >
       <Link href={"/"} className="relative flex items-center justify-center">
@@ -84,13 +81,11 @@ export default function Navbar({}: Props) {
         </h2>
         <span className="text-accent_primary font-bold">.()</span>
       </Link>
+
       {/* Mobile */}
-      {screenWidth < 1024 ? (
-        <Sheet open={open}>
+      <div className="lg:hidden">
+        <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
-            onClick={() => {
-              setOpen(true);
-            }}
             aria-label="Open Menu"
             className={`${
               open ? "hidden" : "block"
@@ -104,20 +99,18 @@ export default function Navbar({}: Props) {
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className={`flex items-center gap-5 text-lg text-slate-500 dark:text-white `}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-5 text-lg text-slate-500 dark:text-white"
                   >
                     <div
                       className={cn(
-                        `flex h-11 w-11 items-center justify-center rounded-full border-2 border-slate-400 dark:border-white dark:text-white
-                          ${
-                            pathname === link.href
-                              ? "bg-white dark:text-primary"
-                              : ""
-                          }
-                          `,
+                        "flex h-11 w-11 items-center justify-center rounded-full border-2 border-slate-400 dark:border-white dark:text-white",
+                        pathname === link.href
+                          ? "bg-white dark:text-primary"
+                          : "",
                       )}
                     >
-                      <link.Icon size={18} className={cn("")} />
+                      <link.Icon size={18} />
                     </div>
                     {link.name}
                   </Link>
@@ -127,11 +120,12 @@ export default function Navbar({}: Props) {
             <ThemeButton />
           </SheetContent>
         </Sheet>
-      ) : (
-        <div className="hidden lg:block">
-          <NavMenu />
-        </div>
-      )}
+      </div>
+
+      {/* Desktop */}
+      <div className="hidden lg:block">
+        <NavMenu />
+      </div>
     </header>
   );
 }

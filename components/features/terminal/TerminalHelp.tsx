@@ -1,29 +1,60 @@
-type Props = {};
+type Props = {
+  onRunCommand?: (command: string) => void;
+};
 
-export default function TerminalHelp({}: Props) {
+const commands = [
+  { cmd: "whoami", desc: "Quick profile summary" },
+  { cmd: "about", desc: "About me & languages" },
+  { cmd: "experience", desc: "Work experience" },
+  { cmd: "education", desc: "Education & bootcamp" },
+  { cmd: "skills", desc: "Tech stack & tools" },
+  { cmd: "projects", desc: "Selected projects" },
+  { cmd: "contact", desc: "Email & social links" },
+  { cmd: "cv", desc: "Download or preview CV" },
+];
+
+export default function TerminalHelp({ onRunCommand }: Props) {
   return (
-    <div className="flex flex-col">
-      <span className="text-accent_primary">asrul.tech</span>
-      <span>- - - - - - - -</span>
-      <span className="text-accent_primary">version : 1.0.0</span>
-      <span className="">
-        Usage :<span className="text-accent_primary"> next </span>
-        [command]
+    <div className="mb-1.5 flex flex-col gap-0.5 text-xs leading-relaxed">
+      <span className="text-accent_primary font-semibold">
+        asrul-portfolio.web.id
       </span>
-      <div className="">
-        <span className="text-accent_primary">all Comands:</span>
-        <ul className="pl-4">
-          <li>about</li>
-          <li>skills</li>
-          <li>projects</li>
-          <li>contact</li>
+      <span className="text-slate-500">- - - - - - - - - - -</span>
+      <div className="mt-1">
+        <span className="text-accent_primary">Commands :</span>
+        <ul className="mt-0.5 space-y-0.5 pl-3">
+          {commands.map(({ cmd, desc }) => (
+            <li key={cmd} className="flex gap-2">
+              {onRunCommand ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRunCommand(cmd);
+                  }}
+                  className="hover:text-accent_primary w-20 shrink-0 text-left text-white transition-colors"
+                >
+                  {cmd}
+                </button>
+              ) : (
+                <span className="w-20 shrink-0 text-white">{cmd}</span>
+              )}
+              <span className="text-slate-400">- {desc}</span>
+            </li>
+          ))}
         </ul>
       </div>
-      <div className="mt-2">
-        <span className="text-accent_primary">other commands:</span>
-        <ul className="pl-4">
-          <li>clear</li>
-          <li>help</li>
+      <div className="mt-1.5">
+        <span className="text-accent_primary">Other :</span>
+        <ul className="mt-0.5 space-y-0.5 pl-3">
+          <li className="flex gap-2">
+            <span className="w-20 shrink-0 text-white">clear</span>
+            <span className="text-slate-400">- Clear terminal</span>
+          </li>
+          <li className="flex gap-2">
+            <span className="w-20 shrink-0 text-white">help</span>
+            <span className="text-slate-400">- Show commands</span>
+          </li>
         </ul>
       </div>
     </div>

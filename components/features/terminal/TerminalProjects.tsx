@@ -5,8 +5,8 @@ type Props = {};
 export default function TerminalProjects({}: Props) {
   return (
     <div className="mb-4">
-      <h6 className="text-accent_primary mb-2">Projects :</h6>
-      <ul>
+      <h6 className="text-accent_primary mb-2 font-semibold">Projects :</h6>
+      <ul className="space-y-1">
         <li>
           <Link
             href="https://muhammadasrul-v1.vercel.app/"

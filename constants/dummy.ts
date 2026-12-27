@@ -3,13 +3,10 @@ import {
   GithubIcon as Github,
   InstagramIcon as Instagram,
   LinkedinIcon as Linkedin,
-  YoutubeIcon as Youtube,
 } from "@/components/ui/BrandIcons";
 import {
   Code2,
-  Coffee,
   Home,
-  LucideIcon,
   Terminal,
 } from "lucide-react";
 
@@ -18,11 +15,6 @@ export const menuItems: LinksType = [
     name: "Home",
     href: "/",
     Icon: Home,
-  },
-  {
-    name: "About",
-    href: "/about",
-    Icon: Coffee,
   },
   {
     name: "Skills",
@@ -50,12 +42,7 @@ export const socials: LinksType = [
     name: "Instagram",
     href: "https://www.instagram.com/lviathann/",
     Icon: Instagram,
-  },
-  {
-    name: "Youtube",
-    href: "https://www.youtube.com/@leviathanxid",
-    Icon: Youtube,
-  },
+  }
 ];
 
 export const skillsTools: SkillType = [
@@ -80,32 +67,6 @@ export const skillsLibrary: SkillType = [
   { title: "React JS", logo: "skills/react.png" },
   { title: "Redux Toolkit", logo: "skills/redux.png" },
   { title: "Next JS", logo: "skills/nextjs.png" },
-];
-
-export const aboutLinks: {
-  title: string;
-  href: string;
-  description: string;
-  Icon: LucideIcon;
-}[] = [
-  {
-    title: "About Me",
-    href: "/about",
-    description: "Everything about me",
-    Icon: Coffee,
-  },
-  {
-    title: "Skills",
-    href: "/skills",
-    description: "Technologies I can use",
-    Icon: Code2,
-  },
-  {
-    title: "Projects",
-    href: "/projects",
-    description: "All projects I have worked on",
-    Icon: Terminal,
-  },
 ];
 
 export const projects: ProjectType[] = [

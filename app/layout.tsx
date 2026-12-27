@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Fira_Code } from "next/font/google";
+import { Figtree, Fira_Code } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layouts/Navbar";
 import Footer from "@/components/layouts/Footer";
@@ -8,8 +8,8 @@ import { cn } from "@/utils/utils";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const poppins = Poppins({
-  weight: ["400", "500", "600", "700"],
+const figtree = Figtree({
+  weight: ["400", "500", "600", "700", "800", "900"],
   subsets: ["latin"],
 });
 
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     default: "Asrul",
   },
   description:
-    "Frontend developer with a primary focus on React.js, Next.js, Tailwind CSS, and Framer Motion technologies. I am an individual who is diligent and passionate about the learning process, with the ultimate goal of realizing my aspirations as a professional frontend developer.",
+    "Frontend Engineer specializing in Next Js and Typescript, with a strong foundation in JavaScript and Typescript. Skilled in designing and developing we bsites tailored to client requirements, with a focus on performance, scalab ility, and delivering exceptional user experiences.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_BASE_URL || "",
     "https://asrul.tech/",
@@ -64,9 +64,10 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
+        suppressHydrationWarning
         className={cn(
-          "overflow-x-hidden bg-slate-100 dark:bg-primary ",
-          poppins.className,
+          "overflow-x-clip bg-slate-100 dark:bg-primary",
+          figtree.className,
           firaCode.variable,
         )}
       >
@@ -75,7 +76,7 @@ export default function RootLayout({
           {children}
           <Analytics />
           <SpeedInsights />
-          <div className="fixed bottom-0 left-0 right-0 top-0 -z-10 bg-[url('/grid.svg')]  opacity-[15%] invert dark:invert-0" />
+          <div className="fixed bottom-0 left-0 right-0 top-0 -z-10 bg-[url('/grid.svg')]  opacity-15 invert dark:invert-0" />
           <Footer />
         </Theme>
       </body>
