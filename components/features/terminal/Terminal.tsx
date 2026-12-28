@@ -174,7 +174,7 @@ const Terminal: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full overflow-hidden rounded-xl border bg-primary/80 font-firacode text-xs backdrop-blur-lg dark:bg-primary/50">
+    <div className="bg-primary/80 font-firacode dark:bg-primary/50 relative w-full overflow-hidden rounded-xl border-2 border-white/10 text-xs backdrop-blur-lg">
       <div className="flex w-full gap-1 px-3 py-2">
         <div className="h-3 w-3 rounded-full bg-red-500"></div>
         <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
@@ -195,7 +195,7 @@ const Terminal: React.FC = () => {
             >
               {item.command && (
                 <p className="px-4 text-slate-400">
-                  <span className="mr-2 text-accent_primary">$</span>
+                  <span className="text-accent_primary mr-2">$</span>
                   {item.command}
                 </p>
               )}
@@ -231,7 +231,7 @@ const Terminal: React.FC = () => {
               executeCommand(inputRef.current?.value ?? input);
             }}
             aria-label="Run command"
-            className="shrink-0 text-slate-400 transition-colors hover:text-accent_primary"
+            className="hover:text-accent_primary shrink-0 text-slate-400 transition-colors"
           >
             <CornerDownLeft size={13} />
           </button>

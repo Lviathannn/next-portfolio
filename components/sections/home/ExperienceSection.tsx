@@ -93,7 +93,6 @@ export default function ExperienceSection() {
                 key={exp.company}
                 className="relative grid grid-cols-1 md:grid-cols-2 md:items-start"
               >
-                {/* Vertical timeline node */}
                 <motion.div
                   initial={
                     prefersReducedMotion ? false : { scale: 0.6, opacity: 0 }
@@ -153,9 +152,7 @@ export default function ExperienceSection() {
 
                 {/* Experience card */}
                 <motion.div
-                  initial={
-                    prefersReducedMotion ? false : { opacity: 0, y: 20 }
-                  }
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{
@@ -168,8 +165,7 @@ export default function ExperienceSection() {
                   )}
                 >
                   <GridCard className="relative w-full">
-                    <article className="z-10 flex w-full flex-col rounded-2xl border border-white/10 p-6 text-white transition-colors duration-150 hover:border-white/20 sm:p-8">
-                      {/* Quiet top metadata row */}
+                    <article className="z-10 flex w-full flex-col rounded-2xl p-6 text-white transition-colors duration-150 sm:p-8">
                       <div className="flex items-center justify-between gap-4">
                         <span className="font-firacode text-xs text-slate-400 tabular-nums">
                           {orderLabel} · {exp.employmentType}
@@ -186,7 +182,6 @@ export default function ExperienceSection() {
                         )}
                       </div>
 
-                      {/* Company & role hierarchy */}
                       <header className="mt-4">
                         <h3 className="text-xl leading-snug font-medium tracking-[-0.02em] text-white sm:text-2xl">
                           {exp.company}
@@ -201,17 +196,20 @@ export default function ExperienceSection() {
                         </p>
                       </header>
 
-                      {/* Hairline-divided contributions */}
-                      <ul className="mt-6 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                        {exp.highlights.map((item) => (
+                      {/* Numbered contributions */}
+                      <ol className="mt-6 space-y-3 border-white/10 pt-2">
+                        {exp.highlights.map((item, itemIdx) => (
                           <li
                             key={item}
-                            className="py-3.5 text-sm leading-relaxed text-slate-300 first:pt-3.5 last:pb-3.5"
+                            className="flex items-baseline gap-3 text-sm leading-relaxed text-slate-300"
                           >
-                            {item}
+                            <span className="font-firacode text-accent_primary w-5 shrink-0 text-xs font-medium tabular-nums">
+                              {itemIdx + 1}.
+                            </span>
+                            <span>{item}</span>
                           </li>
                         ))}
-                      </ul>
+                      </ol>
 
                       {/* Stack footer */}
                       <div className="mt-5 flex flex-wrap gap-2">
