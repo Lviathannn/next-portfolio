@@ -1,0 +1,29 @@
+{
+  "name": "@portfolio/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.1",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@portfolio/typescript-config": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.15.6",
+    "dotenv": "^16.5.0",
+    "drizzle-kit": "^0.31.1",
+    "typescript": "^6.0.3"
+  }
+}

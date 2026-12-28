@@ -4,6 +4,12 @@
   "globalDependencies": ["**/.env.*local", "**/.env"],
   "globalEnv": [
     "NODE_ENV",
+    "PORT",
+    "DATABASE_URL",
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "CORS_ORIGIN",
+    "VITE_*",
     "NEXT_PUBLIC_*",
     "GITHUB_USERNAME",
     "GITHUB_API_KEY",

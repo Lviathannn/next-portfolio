@@ -70,7 +70,7 @@ export default function ExperienceSection() {
         <motion.div
           aria-hidden="true"
           style={prefersReducedMotion ? undefined : { scaleY }}
-          className="from-accent_primary via-accent_secondary absolute top-2 bottom-2 left-4 w-[2px] origin-top -translate-x-1/2 bg-gradient-to-b to-cyan-400/70 md:left-1/2"
+          className="from-accent_primary via-accent_secondary absolute top-2 bottom-2 left-4 w-0.5 origin-top -translate-x-1/2 bg-linear-to-b to-cyan-400/70 md:left-1/2"
         />
 
         <div className="flex flex-col gap-12 md:gap-16">
@@ -206,7 +206,7 @@ export default function ExperienceSection() {
                         {exp.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="font-firacode rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-300"
+                            className="font-firacode rounded-md border border-white/10 bg-white/4 px-2.5 py-1 text-xs text-slate-300"
                           >
                             {tag}
                           </span>

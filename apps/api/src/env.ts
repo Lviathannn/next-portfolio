@@ -1,0 +1,20 @@
+import { z } from "zod";
+
+const envSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
+  PORT: z.coerce.number().int().positive().default(4000),
+  DATABASE_URL: z
+    .string()
+    .min(1)
+    .default("postgresql://postgres:postgres@localhost:5432/portfolio_cms"),
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(1)
+    .default("replace-with-openssl-rand-base64-32"),
+  BETTER_AUTH_URL: z.string().url().default("http://localhost:4000"),
+  CORS_ORIGIN: z.string().default("http://localhost:5173"),
+});
+
+export const env = envSchema.parse(process.env);

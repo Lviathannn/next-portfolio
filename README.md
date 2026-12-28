@@ -1,12 +1,15 @@
 # Asrul Portfolio Monorepo
 
-Turborepo + pnpm monorepo powering Muhammad Asrul's portfolio and upcoming CMS.
+Turborepo + pnpm monorepo powering Muhammad Asrul's portfolio, backend API, and CMS.
 
 ## Structure
 
 - `apps/web` (`@portfolio/web`) — Next.js 16 portfolio application
-- `packages/types` (`@portfolio/types`) — Shared TypeScript types for Portfolio and CMS
-- `packages/typescript-config` (`@portfolio/typescript-config`) — Shared TypeScript base & Next.js configs
+- `apps/api` (`@portfolio/api`) — Hono.js + Drizzle + PostgreSQL + BetterAuth API server
+- `apps/cms` (`@portfolio/cms`) — React Vite + Shadcn UI + TanStack Query + Axios + Formik + Zod CMS admin app
+- `packages/db` (`@portfolio/db`) — Shared Drizzle ORM schema & PostgreSQL client
+- `packages/types` (`@portfolio/types`) — Shared TypeScript types
+- `packages/typescript-config` (`@portfolio/typescript-config`) — Shared TypeScript configs
 
 ## Commands
 
@@ -17,17 +20,19 @@ pnpm install
 # Run all apps in development mode
 pnpm dev
 
-# Run only the portfolio web app
+# Run individual apps
 pnpm dev:web
+pnpm dev:api
+pnpm dev:cms
 
-# Build all apps and packages
+# Drizzle database commands (requires DATABASE_URL in packages/db/.env)
+pnpm db:generate
+pnpm db:push
+pnpm db:migrate
+pnpm db:studio
+
+# Build, lint, and type-check across the monorepo
 pnpm build
-
-# Lint and type-check across the monorepo
 pnpm lint
 pnpm check-types
 ```
-
-## Adding the CMS App
-
-Create your CMS inside `apps/cms` (e.g. `@portfolio/cms`) and add `"@portfolio/types": "workspace:*"` and `"@portfolio/typescript-config": "workspace:*"` to its `package.json`, then run `pnpm install`.
