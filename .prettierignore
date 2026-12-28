@@ -1,0 +1,10 @@
+node_modules
+.next
+.turbo
+.vercel
+dist
+out
+build
+pnpm-lock.yaml
+*.tsbuildinfo
+next-env.d.ts
