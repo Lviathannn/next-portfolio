@@ -27,17 +27,20 @@ export const metadata: Metadata = {
   description:
     "Frontend Engineer specializing in Next.js and TypeScript, focused on building fast, maintainable web applications with refined user experiences.",
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL || "https://asrul-portfolio.web.id",
+    process.env.NEXT_PUBLIC_BASE_URL || "https://www.asrul-portfolio.web.id",
   ),
   creator: "Muhammad Asrul Rifa Anwar",
   publisher: "Muhammad Asrul Rifa Anwar",
   openGraph: {
     type: "website",
+    url: "/",
+    siteName: "Asrul",
     images: [
       {
         url: "/opengraph.png",
         width: 1200,
         height: 630,
+        type: "image/png",
         alt: "Asrul.() — Frontend Engineer",
       },
     ],

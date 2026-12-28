@@ -1,10 +1,12 @@
 import { MetadataRoute } from "next";
 import { projectArticles } from "@/constants/featuredProjects";
 
+const BASE_URL = "https://www.asrul-portfolio.web.id";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const projectEntries: MetadataRoute.Sitemap = projectArticles.map(
     (project) => ({
-      url: `https://asrul.tech/projects/${project.slug}`,
+      url: `${BASE_URL}/projects/${project.slug}`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.7,
@@ -13,19 +15,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     {
-      url: "https://asrul.tech",
+      url: BASE_URL,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: "https://asrul.tech/skills",
+      url: `${BASE_URL}/skills`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,
     },
     {
-      url: "https://asrul.tech/projects",
+      url: `${BASE_URL}/projects`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.5,

@@ -3,4 +3,4 @@ Allow: /
 
 Disallow: /private/
 
-Sitemap: https://asrul.tech/sitemap.xml
+Sitemap: https://www.asrul-portfolio.web.id/sitemap.xml
