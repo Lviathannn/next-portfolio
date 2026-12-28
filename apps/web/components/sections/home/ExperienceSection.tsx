@@ -2,20 +2,10 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import type { ExperienceItem } from "@portfolio/types";
 import Blob from "@/components/ui/Blob";
 import { GridCard } from "@/components/features/gridcard/GridCard";
 import { cn } from "@/utils/utils";
-
-type ExperienceItem = {
-  role: string;
-  company: string;
-  period: string;
-  location: string;
-  employmentType: string;
-  isCurrent?: boolean;
-  highlights: string[];
-  tags: string[];
-};
 
 const experiences: ExperienceItem[] = [
   {

@@ -1,3 +1,4 @@
+import type { SkillFilter, SkillItem } from "@portfolio/types";
 import { getClient } from "@/services/graphql/ApolloClient";
 import {
   GET_ALL_SKILL,
@@ -5,9 +6,9 @@ import {
   GET_LIBRARY_SKILL,
   GET_TOOLS_SKILL,
 } from "@/services/graphql/hygraph-gql";
-import SkillsTabsClient, { type SkillItem } from "./SkillsTabsClient";
+import SkillsTabsClient from "./SkillsTabsClient";
 
-export type SkillFilter = "all" | "language" | "library" | "tools";
+export type { SkillFilter };
 
 type Props = {
   filter: SkillFilter;

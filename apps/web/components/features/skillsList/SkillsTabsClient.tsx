@@ -2,16 +2,12 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { SkillFilter, SkillItem } from "@portfolio/types";
 import FilterButton from "./FilterButton";
 import SkillsCard from "./SkillsCard";
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import type { SkillFilter } from "./SkillsTabs";
 
-export type SkillItem = {
-  id: string;
-  title: string;
-  logo: string;
-};
+export type { SkillItem };
 
 type Props = {
   initialFilter: SkillFilter;

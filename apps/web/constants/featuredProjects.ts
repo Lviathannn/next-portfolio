@@ -1,26 +1,6 @@
-export type ProjectArticle = {
-  slug: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  image: string;
-  tags: string[];
-  gitHub: string;
-  demo: string;
-  domain: string;
-  year: string;
-  role: string;
-  category: string;
-  readTime: string;
-  featured?: boolean;
-  /**
-   * Standard WYSIWYG HTML string compatible with CMS rich-text fields
-   * (e.g. Hygraph `content.html`, Contentful, Strapi, TipTap, CKEditor).
-   */
-  contentHtml: string;
-};
+import type { FeaturedProject, ProjectArticle } from "@portfolio/types";
 
-export type FeaturedProject = ProjectArticle;
+export type { FeaturedProject, ProjectArticle };
 
 export const projectArticles: ProjectArticle[] = [
   {
