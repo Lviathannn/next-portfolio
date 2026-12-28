@@ -25,6 +25,9 @@ type StackedProjectCardProps = {
   progress: MotionValue<number>;
 };
 
+const STACK_BASE_TOP_REM = 5;
+const STACK_STEP_REM = 1.25;
+
 function StackedProjectCard({
   project,
   index,
@@ -33,17 +36,18 @@ function StackedProjectCard({
 }: StackedProjectCardProps) {
   const targetScale = 1 - (total - 1 - index) * 0.04;
   const rangeStart = index / total;
-  const rangeEnd = Math.min(1, (index + 1) / total);
-  const scale = useTransform(
-    progress,
-    [rangeStart, rangeEnd],
-    [1, targetScale],
-  );
+  const scale = useTransform(progress, [rangeStart, 1], [1, targetScale]);
+  const topRem = STACK_BASE_TOP_REM + index * STACK_STEP_REM;
+  const bottomSpacerRem = (total - 1 - index) * STACK_STEP_REM;
 
   return (
     <div
       className="sticky w-full"
-      style={{ top: `calc(5.5rem + ${index * 1.5}rem)` }}
+      style={{
+        top: `${topRem}rem`,
+        paddingBottom: `${bottomSpacerRem}rem`,
+        zIndex: index + 1,
+      }}
     >
       <motion.div
         style={index < total - 1 ? { scale } : undefined}
@@ -63,7 +67,7 @@ function StackedProjectCard({
               </div>
             </div>
             <span className="font-firacode group-hover:text-accent_primary pb-2.5 text-xs text-slate-400 transition-colors">
-              {project.domain}
+              {project.title}
             </span>
           </div>
 
@@ -140,7 +144,7 @@ export default function FeaturedProjectsSection() {
 
       <div
         ref={stackRef}
-        className="relative z-10 flex w-full flex-col gap-12 pb-8 md:gap-16"
+        className="relative z-10 flex w-full flex-col gap-10 pb-24 md:gap-12 md:pb-32"
       >
         {featuredProjects.map((project, index) => (
           <StackedProjectCard
