@@ -31,7 +31,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative scroll-mt-24 pt-20 pb-8 lg:pt-28">
+    <section id="contact" className="relative">
       <ScrollReveal direction="up" className="w-full">
         <GridCard className="relative w-full">
           <div className="z-10 grid w-full grid-cols-1 gap-10 rounded-2xl p-6 text-white sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-14">
