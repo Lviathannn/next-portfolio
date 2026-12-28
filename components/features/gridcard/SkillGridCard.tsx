@@ -17,7 +17,7 @@ export default async function SkillGridCard({}: Props) {
   });
 
   return (
-    <GridCard className="relative max-h-full sm:col-start-1 sm:col-end-4 sm:row-start-1 sm:row-end-3">
+    <GridCard className="relative h-full max-h-full w-full">
       <div className="z-10 flex w-full flex-col gap-5 py-8 text-white">
         <div className="px-5 text-accent_primary ">
           <h3 className="text-3xl font-semibold">Skill</h3>

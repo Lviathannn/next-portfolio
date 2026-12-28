@@ -24,7 +24,7 @@ export default async function LeetcodeStat({}: Props) {
     }, 0);
 
   return (
-    <GridCard className="relative w-full sm:col-start-1 sm:col-end-4">
+    <GridCard className="relative h-full w-full">
       <article className="z-10 w-full px-5 py-8">
         <h1 className="text-2xl font-semibold text-accent_primary">Leetcode</h1>
         <p className="flex items-center gap-2 text-slate-300">

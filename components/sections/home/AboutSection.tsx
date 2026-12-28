@@ -1,3 +1,5 @@
+import Blob from "@/components/ui/Blob";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { socials } from "@/constants/dummy";
@@ -9,60 +11,72 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      className="mt-24 flex flex-col items-center gap-16 pb-6 lg:pt-24"
+      className="relative mt-24 flex scroll-mt-24 flex-col items-center gap-16 pb-6 lg:pt-24"
     >
-      <SectionTitle
-        as="h2"
-        className="text-[2.1875rem] font-bold text-slate-600 dark:text-white md:text-[2.8125rem] md:font-bold"
-        title="About Me"
-        tagStyle="text-accent_primary font-bold"
-      />
+      <ScrollReveal direction="up">
+        <SectionTitle
+          as="h2"
+          className="text-[2.1875rem] font-bold text-slate-600 md:text-[2.8125rem] md:font-bold dark:text-white"
+          title="About Me"
+          tagStyle="text-accent_primary font-bold"
+        />
+      </ScrollReveal>
 
       <div className="flex w-full flex-col-reverse items-center justify-between gap-14 lg:flex-row">
-        <article className="w-full max-w-xl">
-          <h3 className="max-w-lg text-[2.5rem] font-bold leading-none text-slate-600 dark:text-white lg:text-[3rem]">
-            Muhammad Asrul Rifa Anwar
-          </h3>
-          <p className="mt-5 text-slate-500 dark:text-slate-300">
-            I am a Frontend Engineer specializing in Next Js and Typescript,
-            with a strong foundation in JavaScript and Typescript. Skilled in
-            designing and developing we bsites tailored to client requirements,
-            with a focus on performance, scalab ility, and delivering
-            exceptional user experiences.
-          </p>
+        <ScrollReveal className="w-full max-w-xl" direction="up" delay={0.08}>
+          <article className="w-full">
+            <h3 className="max-w-lg text-[2.5rem] leading-none font-bold text-slate-600 lg:text-[3rem] dark:text-white">
+              Muhammad Asrul Rifa Anwar
+            </h3>
+            <p className="mt-5 text-slate-500 dark:text-slate-300">
+              I am a Frontend Engineer specializing in Next Js and Typescript,
+              with a strong foundation in JavaScript and Typescript. Skilled in
+              designing and developing we bsites tailored to client requirements,
+              with a focus on performance, scalab ility, and delivering
+              exceptional user experiences.
+            </p>
 
-          <div className="mt-5 flex items-end gap-3">
-            <Button className="hover:bg-accent_hover! bg-accent_primary! text-dark! mt-5 flex items-center gap-2 shadow-2xl">
-              <a
-                href="/myCV.pdf"
-                download="myCV.pdf"
-                className="flex gap-3 text-white dark:text-dark"
-              >
-                Download CV
-                <Download size={18} />
-              </a>
-            </Button>
-            {socials.map((social) => (
+            <div className="mt-5 flex items-end gap-3">
               <Button
-                key={social.name}
-                variant="outline"
-                size="icon"
-                className="hover:text-accent_primary! bg-transparent! border-none text-slate-500 dark:text-white"
-                aria-label={`Link to ${social.name}`}
+                className="hover:bg-accent_hover! bg-accent_primary! text-dark! mt-5 flex items-center gap-2 shadow-2xl"
+                size="lg"
               >
                 <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Link to ${social.name}`}
+                  href="/myCV.pdf"
+                  download="myCV.pdf"
+                  className="dark:text-dark flex gap-3 text-white"
                 >
-                  <social.Icon size={18} />
+                  Download CV
+                  <Download size={18} />
                 </a>
               </Button>
-            ))}
-          </div>
-        </article>
-        <div className="relative aspect-square w-full max-w-xs overflow-hidden rounded-2xl lg:max-w-sm">
+
+              {socials.map((social) => (
+                <Button
+                  key={social.name}
+                  variant="outline"
+                  size="icon"
+                  className="hover:text-accent_primary! border-none bg-transparent! text-slate-500 dark:text-white"
+                  aria-label={`Link to ${social.name}`}
+                >
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Link to ${social.name}`}
+                  >
+                    <social.Icon size={18} />
+                  </a>
+                </Button>
+              ))}
+            </div>
+          </article>
+        </ScrollReveal>
+        <ScrollReveal
+          className="relative aspect-square w-full max-w-xs overflow-hidden rounded-2xl lg:max-w-sm"
+          direction="up"
+          delay={0.16}
+        >
           <Image
             src={AboutImage}
             alt="Muhammad Asrul Rifa Anwar"
@@ -71,8 +85,11 @@ export default function AboutSection() {
             className="object-cover object-top"
             placeholder="blur"
           />
-        </div>
+        </ScrollReveal>
       </div>
+
+      <Blob className="via-accent_primary/30 top-1/2 left-1/2 h-44 w-3/4 -translate-x-1/2 -translate-y-1/2 bg-linear-to-r from-sky-500/30 to-emerald-400/20 blur-2xl md:h-56 md:blur-[95px] lg:h-64 lg:blur-[115px]" />
+      <Blob className="top-16 right-6 h-48 w-48 bg-cyan-400/25 blur-2xl md:right-12 md:h-64 md:w-64 md:blur-[85px]" />
     </section>
   );
 }

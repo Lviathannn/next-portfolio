@@ -3,17 +3,19 @@ import Image from "next/image";
 
 export default function SkillsCard({ title, logo }: SkillCardProps) {
   return (
-    <div className="flex flex-col items-center justify-center overflow-hidden rounded-xl bg-slate-200/40  p-5 dark:bg-dark/40 md:py-10">
-      <div className="relative aspect-square w-full max-w-[100px]">
+    <div className="group flex h-full flex-col items-center justify-center gap-4 rounded-xl border border-slate-200/80 bg-white/70 p-6 backdrop-blur-sm transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-slate-300 dark:border-white/10 dark:bg-primary/70 dark:hover:border-white/25 sm:py-8">
+      <div className="relative h-12 w-12 sm:h-14 sm:w-14">
         <Image
           src={logo}
           fill
-          sizes="100vw"
-          alt={`${title}`}
+          sizes="56px"
+          alt={title}
           className="object-contain"
         />
       </div>
-      <p className="mt-5 font-medium text-slate-500 dark:text-white">{title}</p>
+      <p className="text-center text-sm font-medium text-slate-800 dark:text-slate-100">
+        {title}
+      </p>
     </div>
   );
 }

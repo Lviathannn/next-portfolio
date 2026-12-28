@@ -1,6 +1,16 @@
 import { MetadataRoute } from "next";
+import { projectArticles } from "@/constants/featuredProjects";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const projectEntries: MetadataRoute.Sitemap = projectArticles.map(
+    (project) => ({
+      url: `https://asrul.tech/projects/${project.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }),
+  );
+
   return [
     {
       url: "https://asrul.tech",
@@ -20,5 +30,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.5,
     },
+    ...projectEntries,
   ];
 }

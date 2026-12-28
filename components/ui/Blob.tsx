@@ -3,10 +3,15 @@ import { cn } from "@/utils/utils";
 type Props = {
   className: string;
 };
+
 export default function Blob({ className }: Props) {
   return (
     <div
-      className={cn(`absolute -z-30 animate-scale rounded-full ${className}`)}
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute -z-30 rounded-full md:animate-scale",
+        className,
+      )}
     />
   );
 }

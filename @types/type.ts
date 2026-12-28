@@ -23,6 +23,8 @@ export type projectCardProps = {
   image: string;
   github: string;
   visit: string;
+  slug?: string;
+  domain?: string;
   tags?: string[];
   children?: React.ReactNode;
 };
