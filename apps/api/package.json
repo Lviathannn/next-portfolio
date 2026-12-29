@@ -16,6 +16,7 @@
     "@portfolio/db": "workspace:*",
     "@portfolio/types": "workspace:*",
     "better-auth": "^1.2.12",
+    "cloudinary": "^2.6.1",
     "dotenv": "^16.5.0",
     "hono": "^4.7.11",
     "resend": "^4.5.1",

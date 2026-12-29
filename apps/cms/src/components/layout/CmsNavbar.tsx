@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/popover";
 import { authClient } from "@/lib/auth-client";
 import type { AuthSessionData } from "@/lib/session-query";
+import { getProjectBySlugSync } from "@/features/projects/projects-store";
 import { getNavItemByPathname } from "./nav-items";
 
 type CmsNavbarProps = {
@@ -54,6 +55,17 @@ export function CmsNavbar({ user, onOpenMobileSidebar }: CmsNavbarProps) {
   });
 
   const activeItem = getNavItemByPathname(pathname);
+  const projectSegments = pathname.startsWith("/projects/")
+    ? pathname.slice("/projects/".length).split("/").filter(Boolean)
+    : [];
+  const projectSlug =
+    projectSegments[0] && projectSegments[0] !== "new"
+      ? projectSegments[0]
+      : null;
+  const isProjectEdit = projectSegments[1] === "edit";
+  const activeProjectDetail = projectSlug
+    ? getProjectBySlugSync(projectSlug)
+    : null;
   const initials = getInitials(user.name, user.email);
 
   const signOutMutation = useMutation({
@@ -114,9 +126,48 @@ export function CmsNavbar({ user, onOpenMobileSidebar }: CmsNavbarProps) {
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage>{activeItem.label}</BreadcrumbPage>
-              </BreadcrumbItem>
+              {projectSegments.length > 0 ? (
+                <>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link to="/projects">Projects</Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  {projectSegments[0] === "new" ? (
+                    <BreadcrumbItem>
+                      <BreadcrumbPage>Create Project</BreadcrumbPage>
+                    </BreadcrumbItem>
+                  ) : isProjectEdit && projectSlug ? (
+                    <>
+                      <BreadcrumbItem>
+                        <BreadcrumbLink asChild>
+                          <Link
+                            to="/projects/$slug"
+                            params={{ slug: projectSlug }}
+                          >
+                            {activeProjectDetail?.title ?? "Project Detail"}
+                          </Link>
+                        </BreadcrumbLink>
+                      </BreadcrumbItem>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        <BreadcrumbPage>Edit</BreadcrumbPage>
+                      </BreadcrumbItem>
+                    </>
+                  ) : (
+                    <BreadcrumbItem>
+                      <BreadcrumbPage>
+                        {activeProjectDetail?.title ?? "Project Detail"}
+                      </BreadcrumbPage>
+                    </BreadcrumbItem>
+                  )}
+                </>
+              ) : (
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{activeItem.label}</BreadcrumbPage>
+                </BreadcrumbItem>
+              )}
             </BreadcrumbList>
           </Breadcrumb>
         </div>

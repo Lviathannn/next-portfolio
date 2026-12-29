@@ -8,6 +8,8 @@ import {
   requireAuth,
   type AppVariables,
 } from "./middleware/auth";
+import { landingPageRoutes } from "./routes/landing-page";
+import { mediaRoutes } from "./routes/media";
 
 const allowedOrigins = env.CORS_ORIGIN.split(",")
   .map((origin) => origin.trim())
@@ -46,5 +48,8 @@ app.get("/api/me", requireAuth, (c) => {
     session: c.get("session"),
   });
 });
+
+app.route("/api/landing-page", landingPageRoutes);
+app.route("/api/media", mediaRoutes);
 
 export type AppType = typeof app;

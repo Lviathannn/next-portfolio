@@ -9,6 +9,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
+import { getProjectBySlugSync } from "@/features/projects/projects-store";
 
 export type RouterContext = {
   queryClient: QueryClient;
@@ -17,6 +18,7 @@ export type RouterContext = {
 const ROUTE_TITLES: Record<string, string> = {
   "/": "Landing Page · Asrul CMS",
   "/projects": "Projects · Asrul CMS",
+  "/projects/new": "Create Project · Asrul CMS",
   "/skills": "Skills · Asrul CMS",
   "/gallery": "Gallery · Asrul CMS",
   "/login": "Sign in · Asrul CMS",
@@ -35,7 +37,30 @@ function RootComponent() {
   });
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[pathname] ?? "Asrul CMS";
+    if (ROUTE_TITLES[pathname]) {
+      document.title = ROUTE_TITLES[pathname];
+      return;
+    }
+
+    if (pathname.startsWith("/projects/")) {
+      const [slug, action] = pathname
+        .slice("/projects/".length)
+        .split("/")
+        .filter(Boolean);
+      const project = slug ? getProjectBySlugSync(slug) : undefined;
+      if (action === "edit") {
+        document.title = project
+          ? `Edit ${project.title} · Asrul CMS`
+          : "Edit Project · Asrul CMS";
+        return;
+      }
+      document.title = project
+        ? `${project.title} · Asrul CMS`
+        : "Project Detail · Asrul CMS";
+      return;
+    }
+
+    document.title = "Asrul CMS";
   }, [pathname]);
 
   return <Outlet />;

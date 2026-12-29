@@ -16,6 +16,58 @@ const employmentTypeValues: [
   ...ExperienceEmploymentType[],
 ] = ["Fulltime", "Intern", "Part Time"];
 
+const MAX_MEDIA_BYTES = 10 * 1024 * 1024; // 10 MB
+
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/svg+xml",
+  "image/avif",
+]);
+
+const ALLOWED_PDF_MIME_TYPES = new Set(["application/pdf"]);
+
+function mediaFieldSchema(params: {
+  requiredMessage: string;
+  allowedMimeTypes: Set<string>;
+  typeMessage: string;
+}) {
+  return z.custom<string | File>().superRefine((val, ctx) => {
+    if (val instanceof File) {
+      if (val.size === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Selected file is empty",
+        });
+        return;
+      }
+      if (val.size > MAX_MEDIA_BYTES) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "File exceeds maximum size of 10 MB",
+        });
+        return;
+      }
+      if (!params.allowedMimeTypes.has(val.type)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: params.typeMessage,
+        });
+      }
+      return;
+    }
+
+    if (typeof val !== "string" || val.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: params.requiredMessage,
+      });
+    }
+  });
+}
+
 const iconKeySchema = z
   .string()
   .min(1, "Select an icon") as z.ZodType<LucideIconKey>;
@@ -76,14 +128,22 @@ export const landingPageSchema = z.object({
     section: z.string().trim().min(1, "Section label is required"),
     title: z.string().trim().min(1, "About title is required"),
     description: z.string().trim().min(1, "About description is required"),
-    cv: z.string().trim().min(1, "CV file or URL is required"),
+    cv: mediaFieldSchema({
+      requiredMessage: "CV file is required",
+      allowedMimeTypes: ALLOWED_PDF_MIME_TYPES,
+      typeMessage: "CV must be a PDF document",
+    }),
     button: z.object({
       text: z.string().trim().min(1, "Button text is required"),
       icon: iconKeySchema,
       variant: z.enum(buttonVariantValues),
     }),
     socials: z.array(socialItemSchema),
-    image: z.string().trim().min(1, "Profile image URL is required"),
+    image: mediaFieldSchema({
+      requiredMessage: "Profile image is required",
+      allowedMimeTypes: ALLOWED_IMAGE_MIME_TYPES,
+      typeMessage: "Image must be JPEG, PNG, WebP, GIF, SVG, or AVIF",
+    }),
   }),
   experience: z.object({
     items: z.array(experienceItemSchema).min(1, "Add at least one experience"),

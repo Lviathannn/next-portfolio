@@ -11,6 +11,7 @@ export {
   type FormFieldIconSelectProps,
 } from "./form-field-icon-select";
 export { FormFieldInput, type FormFieldInputProps } from "./form-field-input";
+export { FormFieldMedia, type FormFieldMediaProps } from "./form-field-media";
 export {
   FormFieldMultiSelect,
   type FormFieldMultiSelectProps,
@@ -28,4 +29,8 @@ export {
   FormFieldTextarea,
   type FormFieldTextareaProps,
 } from "./form-field-textarea";
+export {
+  FormFieldWysiwyg,
+  type FormFieldWysiwygProps,
+} from "./form-field-wysiwyg";
 export { useFormField } from "./use-form-field";

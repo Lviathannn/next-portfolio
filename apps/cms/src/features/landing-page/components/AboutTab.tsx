@@ -3,6 +3,7 @@ import { FileText, ImageIcon, Plus, Trash2 } from "lucide-react";
 import {
   FormFieldIconSelect,
   FormFieldInput,
+  FormFieldMedia,
   FormFieldSelect,
   FormFieldTextarea,
 } from "@/components/form";
@@ -52,13 +53,14 @@ export function AboutTab({ isEditing }: AboutTabProps) {
 
       <SectionRow
         title="Media & resume"
-        description="Portrait photo and downloadable CV file linked from the About section."
+        description="Portrait photo and downloadable CV file. Selected files are uploaded to Cloudinary when you click Save."
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormFieldInput
+          <FormFieldMedia
             name="about.image"
             label="Image"
-            placeholder="/me.jpeg or https://..."
+            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,image/avif"
+            kind="image"
             disabled={disabled}
             labelRight={
               <span className="text-muted-foreground inline-flex items-center gap-1 font-mono text-[11px]">
@@ -68,10 +70,11 @@ export function AboutTab({ isEditing }: AboutTabProps) {
             }
           />
 
-          <FormFieldInput
+          <FormFieldMedia
             name="about.cv"
             label="CV"
-            placeholder="/myCV.pdf or https://..."
+            accept="application/pdf"
+            kind="document"
             disabled={disabled}
             labelRight={
               <span className="text-muted-foreground inline-flex items-center gap-1 font-mono text-[11px]">

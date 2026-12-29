@@ -15,3 +15,9 @@ export type Database = typeof db;
 
 export * from "drizzle-orm";
 export * as schema from "./schema";
+export type {
+  LandingPageRecord,
+  MediaRecord,
+  NewLandingPageRecord,
+  NewMediaRecord,
+} from "./schema";

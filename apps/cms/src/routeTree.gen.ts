@@ -15,8 +15,11 @@ import { Route as AuthForgotPasswordRouteImport } from "./routes/_auth/forgot-pa
 import { Route as AuthLoginRouteImport } from "./routes/_auth/login";
 import { Route as AuthenticatedIndexRouteImport } from "./routes/_authenticated/index";
 import { Route as AuthenticatedGalleryRouteImport } from "./routes/_authenticated/gallery";
-import { Route as AuthenticatedProjectsRouteImport } from "./routes/_authenticated/projects";
 import { Route as AuthenticatedSkillsRouteImport } from "./routes/_authenticated/skills";
+import { Route as AuthenticatedProjectsIndexRouteImport } from "./routes/_authenticated/projects/index";
+import { Route as AuthenticatedProjectsNewRouteImport } from "./routes/_authenticated/projects/new";
+import { Route as AuthenticatedProjectsSlugIndexRouteImport } from "./routes/_authenticated/projects/$slug/index";
+import { Route as AuthenticatedProjectsSlugEditRouteImport } from "./routes/_authenticated/projects/$slug/edit";
 
 const AuthRoute = AuthRouteImport.update({
   id: "/_auth",
@@ -46,32 +49,57 @@ const AuthenticatedGalleryRoute = AuthenticatedGalleryRouteImport.update({
   path: "/gallery",
   getParentRoute: () => AuthenticatedRoute,
 } as any);
-const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
-  id: "/projects",
-  path: "/projects",
-  getParentRoute: () => AuthenticatedRoute,
-} as any);
 const AuthenticatedSkillsRoute = AuthenticatedSkillsRouteImport.update({
   id: "/skills",
   path: "/skills",
   getParentRoute: () => AuthenticatedRoute,
 } as any);
+const AuthenticatedProjectsIndexRoute =
+  AuthenticatedProjectsIndexRouteImport.update({
+    id: "/projects/",
+    path: "/projects/",
+    getParentRoute: () => AuthenticatedRoute,
+  } as any);
+const AuthenticatedProjectsNewRoute =
+  AuthenticatedProjectsNewRouteImport.update({
+    id: "/projects/new",
+    path: "/projects/new",
+    getParentRoute: () => AuthenticatedRoute,
+  } as any);
+const AuthenticatedProjectsSlugIndexRoute =
+  AuthenticatedProjectsSlugIndexRouteImport.update({
+    id: "/projects/$slug/",
+    path: "/projects/$slug/",
+    getParentRoute: () => AuthenticatedRoute,
+  } as any);
+const AuthenticatedProjectsSlugEditRoute =
+  AuthenticatedProjectsSlugEditRouteImport.update({
+    id: "/projects/$slug/edit",
+    path: "/projects/$slug/edit",
+    getParentRoute: () => AuthenticatedRoute,
+  } as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof AuthenticatedIndexRoute;
   "/forgot-password": typeof AuthForgotPasswordRoute;
   "/login": typeof AuthLoginRoute;
   "/gallery": typeof AuthenticatedGalleryRoute;
-  "/projects": typeof AuthenticatedProjectsRoute;
   "/skills": typeof AuthenticatedSkillsRoute;
+  "/projects/new": typeof AuthenticatedProjectsNewRoute;
+  "/projects/": typeof AuthenticatedProjectsIndexRoute;
+  "/projects/$slug/edit": typeof AuthenticatedProjectsSlugEditRoute;
+  "/projects/$slug/": typeof AuthenticatedProjectsSlugIndexRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof AuthenticatedIndexRoute;
   "/forgot-password": typeof AuthForgotPasswordRoute;
   "/login": typeof AuthLoginRoute;
   "/gallery": typeof AuthenticatedGalleryRoute;
-  "/projects": typeof AuthenticatedProjectsRoute;
   "/skills": typeof AuthenticatedSkillsRoute;
+  "/projects/new": typeof AuthenticatedProjectsNewRoute;
+  "/projects": typeof AuthenticatedProjectsIndexRoute;
+  "/projects/$slug/edit": typeof AuthenticatedProjectsSlugEditRoute;
+  "/projects/$slug": typeof AuthenticatedProjectsSlugIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -80,17 +108,36 @@ export interface FileRoutesById {
   "/_auth/forgot-password": typeof AuthForgotPasswordRoute;
   "/_auth/login": typeof AuthLoginRoute;
   "/_authenticated/gallery": typeof AuthenticatedGalleryRoute;
-  "/_authenticated/projects": typeof AuthenticatedProjectsRoute;
   "/_authenticated/skills": typeof AuthenticatedSkillsRoute;
   "/_authenticated/": typeof AuthenticatedIndexRoute;
+  "/_authenticated/projects/new": typeof AuthenticatedProjectsNewRoute;
+  "/_authenticated/projects/": typeof AuthenticatedProjectsIndexRoute;
+  "/_authenticated/projects/$slug/edit": typeof AuthenticatedProjectsSlugEditRoute;
+  "/_authenticated/projects/$slug/": typeof AuthenticatedProjectsSlugIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    "/" | "/forgot-password" | "/login" | "/gallery" | "/projects" | "/skills";
+    | "/"
+    | "/forgot-password"
+    | "/login"
+    | "/gallery"
+    | "/skills"
+    | "/projects/new"
+    | "/projects/"
+    | "/projects/$slug/edit"
+    | "/projects/$slug/";
   fileRoutesByTo: FileRoutesByTo;
   to:
-    "/" | "/forgot-password" | "/login" | "/gallery" | "/projects" | "/skills";
+    | "/"
+    | "/forgot-password"
+    | "/login"
+    | "/gallery"
+    | "/skills"
+    | "/projects/new"
+    | "/projects"
+    | "/projects/$slug/edit"
+    | "/projects/$slug";
   id:
     | "__root__"
     | "/_auth"
@@ -98,9 +145,12 @@ export interface FileRouteTypes {
     | "/_auth/forgot-password"
     | "/_auth/login"
     | "/_authenticated/gallery"
-    | "/_authenticated/projects"
     | "/_authenticated/skills"
-    | "/_authenticated/";
+    | "/_authenticated/"
+    | "/_authenticated/projects/new"
+    | "/_authenticated/projects/"
+    | "/_authenticated/projects/$slug/edit"
+    | "/_authenticated/projects/$slug/";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -152,18 +202,39 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedGalleryRouteImport;
       parentRoute: typeof AuthenticatedRoute;
     };
-    "/_authenticated/projects": {
-      id: "/_authenticated/projects";
-      path: "/projects";
-      fullPath: "/projects";
-      preLoaderRoute: typeof AuthenticatedProjectsRouteImport;
-      parentRoute: typeof AuthenticatedRoute;
-    };
     "/_authenticated/skills": {
       id: "/_authenticated/skills";
       path: "/skills";
       fullPath: "/skills";
       preLoaderRoute: typeof AuthenticatedSkillsRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/_authenticated/projects/": {
+      id: "/_authenticated/projects/";
+      path: "/projects";
+      fullPath: "/projects/";
+      preLoaderRoute: typeof AuthenticatedProjectsIndexRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/_authenticated/projects/new": {
+      id: "/_authenticated/projects/new";
+      path: "/projects/new";
+      fullPath: "/projects/new";
+      preLoaderRoute: typeof AuthenticatedProjectsNewRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/_authenticated/projects/$slug/": {
+      id: "/_authenticated/projects/$slug/";
+      path: "/projects/$slug";
+      fullPath: "/projects/$slug/";
+      preLoaderRoute: typeof AuthenticatedProjectsSlugIndexRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/_authenticated/projects/$slug/edit": {
+      id: "/_authenticated/projects/$slug/edit";
+      path: "/projects/$slug/edit";
+      fullPath: "/projects/$slug/edit";
+      preLoaderRoute: typeof AuthenticatedProjectsSlugEditRouteImport;
       parentRoute: typeof AuthenticatedRoute;
     };
   }
@@ -183,16 +254,22 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren);
 
 interface AuthenticatedRouteChildren {
   AuthenticatedGalleryRoute: typeof AuthenticatedGalleryRoute;
-  AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute;
   AuthenticatedSkillsRoute: typeof AuthenticatedSkillsRoute;
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute;
+  AuthenticatedProjectsNewRoute: typeof AuthenticatedProjectsNewRoute;
+  AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute;
+  AuthenticatedProjectsSlugEditRoute: typeof AuthenticatedProjectsSlugEditRoute;
+  AuthenticatedProjectsSlugIndexRoute: typeof AuthenticatedProjectsSlugIndexRoute;
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedGalleryRoute: AuthenticatedGalleryRoute,
-  AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
   AuthenticatedSkillsRoute: AuthenticatedSkillsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedProjectsNewRoute: AuthenticatedProjectsNewRoute,
+  AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
+  AuthenticatedProjectsSlugEditRoute: AuthenticatedProjectsSlugEditRoute,
+  AuthenticatedProjectsSlugIndexRoute: AuthenticatedProjectsSlugIndexRoute,
 };
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

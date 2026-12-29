@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Form, Formik } from "formik";
-import { Check, LayoutTemplate, Pencil, X } from "lucide-react";
+import { Check, LayoutTemplate, Loader2, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { countPendingFiles } from "@/lib/form-data";
 import { validateWithZod } from "@/lib/formik-zod";
+import { getLandingPage, saveLandingPage } from "@/lib/landing-page-api";
 import { defaultLandingPageValues } from "../defaults";
 import { landingPageSchema, type LandingPageFormValues } from "../schemas";
 import { AboutTab } from "./AboutTab";
@@ -27,29 +30,120 @@ const LANDING_TABS: { key: LandingTabKey; label: string }[] = [
   { key: "footer", label: "Footer" },
 ];
 
+function mergeWithDefaults(
+  saved: Partial<LandingPageFormValues> | null | undefined,
+): LandingPageFormValues {
+  if (!saved) return defaultLandingPageValues;
+
+  return {
+    hero: { ...defaultLandingPageValues.hero, ...saved.hero },
+    about: {
+      ...defaultLandingPageValues.about,
+      ...saved.about,
+      button: {
+        ...defaultLandingPageValues.about.button,
+        ...saved.about?.button,
+      },
+    },
+    experience: {
+      ...defaultLandingPageValues.experience,
+      ...saved.experience,
+      location: {
+        ...defaultLandingPageValues.experience.location,
+        ...saved.experience?.location,
+      },
+    },
+    featuredProject: {
+      ...defaultLandingPageValues.featuredProject,
+      ...saved.featuredProject,
+    },
+    contact: {
+      ...defaultLandingPageValues.contact,
+      ...saved.contact,
+      button1: {
+        ...defaultLandingPageValues.contact.button1,
+        ...saved.contact?.button1,
+      },
+      button2: {
+        ...defaultLandingPageValues.contact.button2,
+        ...saved.contact?.button2,
+      },
+    },
+    footer: { ...defaultLandingPageValues.footer, ...saved.footer },
+  };
+}
+
 export function LandingPageWorkspace() {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<LandingTabKey>("hero");
   const [isEditing, setIsEditing] = useState(false);
-  const [savedValues, setSavedValues] = useState<LandingPageFormValues>(
-    defaultLandingPageValues,
+
+  const landingPageQuery = useQuery({
+    queryKey: ["landing-page"],
+    queryFn: getLandingPage,
+  });
+
+  const initialValues = useMemo(
+    () => mergeWithDefaults(landingPageQuery.data?.data),
+    [landingPageQuery.data?.data],
   );
+
+  const saveMutation = useMutation({
+    mutationFn: saveLandingPage,
+    onMutate: (values) => {
+      const pendingFiles = countPendingFiles(values);
+      const toastId = toast.loading("Saving changes", {
+        description:
+          pendingFiles > 0
+            ? `Uploading ${pendingFiles} ${pendingFiles === 1 ? "file" : "files"} to Cloudinary and saving...`
+            : "Updating landing page content...",
+      });
+      return { toastId };
+    },
+    onSuccess: async (result, _values, context) => {
+      queryClient.setQueryData(["landing-page"], {
+        data: result.data,
+        updatedAt: result.updatedAt,
+      });
+
+      if (result.uploadedMedia.length > 0) {
+        await queryClient.invalidateQueries({ queryKey: ["media"] });
+      }
+
+      setIsEditing(false);
+
+      toast.success("Landing page saved", {
+        id: context?.toastId,
+        description:
+          result.uploadedMedia.length > 0
+            ? `Saved content and uploaded ${result.uploadedMedia.length} media ${result.uploadedMedia.length === 1 ? "file" : "files"} to Cloudinary.`
+            : "Landing page content has been updated.",
+      });
+    },
+    onError: (error, _values, context) => {
+      toast.error("Save failed", {
+        id: context?.toastId,
+        description:
+          error instanceof Error
+            ? error.message
+            : "Could not save landing page content.",
+      });
+    },
+  });
 
   return (
     <Formik<LandingPageFormValues>
-      initialValues={savedValues}
-      enableReinitialize
+      initialValues={initialValues}
+      enableReinitialize={!isEditing}
       validate={validateWithZod(landingPageSchema)}
-      onSubmit={(values, { setSubmitting }) => {
-        const toastId = toast.loading("Saving changes", {
-          description: "Updating landing page content...",
-        });
-        setSavedValues(values);
-        setIsEditing(false);
-        setSubmitting(false);
-        toast.success("Landing page saved", {
-          id: toastId,
-          description: "Changes stored locally (ready for API integration).",
-        });
+      onSubmit={async (values, { setSubmitting }) => {
+        try {
+          await saveMutation.mutateAsync(values);
+        } catch {
+          // Error toast handled in mutation onError
+        } finally {
+          setSubmitting(false);
+        }
       }}
     >
       {({
@@ -62,6 +156,8 @@ export function LandingPageWorkspace() {
         validateForm,
         submitForm,
       }) => {
+        const pendingFilesCount = countPendingFiles(values);
+
         const handleSaveClick = async () => {
           const validationErrors = await validateForm();
           const errorTabKeys = Object.keys(validationErrors) as LandingTabKey[];
@@ -95,39 +191,52 @@ export function LandingPageWorkspace() {
                         aria-hidden="true"
                         className="bg-primary h-1.5 w-1.5 rounded-full"
                       />
-                      {dirty ? "Unsaved changes" : "Editing"}
+                      {pendingFilesCount > 0
+                        ? `${pendingFilesCount} ${pendingFilesCount === 1 ? "file" : "files"} queued`
+                        : dirty
+                          ? "Unsaved changes"
+                          : "Editing"}
                     </span>
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
+                      size="lg"
                       disabled={isSubmitting}
                       onClick={() => {
                         resetForm();
                         setIsEditing(false);
                       }}
                     >
-                      <X size={14} strokeWidth={1.75} />
+                      <X size={15} strokeWidth={1.75} />
                       Cancel
                     </Button>
                     <Button
                       type="button"
-                      size="sm"
+                      size="lg"
                       disabled={isSubmitting}
                       onClick={() => void handleSaveClick()}
                     >
-                      <Check size={14} strokeWidth={1.75} />
-                      Save
+                      {isSubmitting ? (
+                        <Loader2
+                          size={15}
+                          strokeWidth={1.75}
+                          className="animate-spin"
+                        />
+                      ) : (
+                        <Check size={15} strokeWidth={1.75} />
+                      )}
+                      {isSubmitting ? "Saving..." : "Save"}
                     </Button>
                   </div>
                 ) : (
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
+                    size="lg"
+                    disabled={landingPageQuery.isPending}
                     onClick={() => setIsEditing(true)}
                   >
-                    <Pencil size={14} strokeWidth={1.5} />
+                    <Pencil size={15} strokeWidth={1.5} />
                     Edit
                   </Button>
                 )
