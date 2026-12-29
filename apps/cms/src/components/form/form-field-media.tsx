@@ -45,8 +45,13 @@ function getFilenameFromUrl(rawUrl: string): string {
   }
 }
 
-function isHttpUrl(value: string): boolean {
-  return value.startsWith("http://") || value.startsWith("https://");
+function isPreviewableUrl(value: string): boolean {
+  return (
+    value.startsWith("http://") ||
+    value.startsWith("https://") ||
+    value.startsWith("/") ||
+    value.startsWith("blob:")
+  );
 }
 
 export function FormFieldMedia({
@@ -99,7 +104,7 @@ export function FormFieldMedia({
 
   const previewUrl = isFile
     ? objectUrl
-    : isHttpUrl(stringUrl)
+    : isPreviewableUrl(stringUrl)
       ? stringUrl
       : null;
 
@@ -121,7 +126,7 @@ export function FormFieldMedia({
     ? isSubmitting
       ? `${formatBytes(value.size)} · Uploading to Cloudinary...`
       : `${formatBytes(value.size)} · Ready to upload on save`
-    : isHttpUrl(stringUrl)
+    : stringUrl.startsWith("http")
       ? "Cloudinary · Stored"
       : stringUrl;
 
