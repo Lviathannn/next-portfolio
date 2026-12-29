@@ -1,14 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  Check,
-  Copy,
-  Mail,
-  MapPin,
-  MessageCircle,
-} from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, MessageCircle } from "lucide-react";
 import { GridCard } from "@/components/features/gridcard/GridCard";
 import Blob from "@/components/ui/Blob";
 import ScrollReveal from "@/components/ui/ScrollReveal";
@@ -59,8 +52,8 @@ export default function ContactSection() {
                     href={`mailto:${EMAIL}`}
                     className="inline-flex items-center justify-center gap-2"
                   >
+                    <Mail size={16} strokeWidth={1.75} />
                     Send an email
-                    <ArrowUpRight size={16} strokeWidth={1.75} />
                   </a>
                 </Button>
 
@@ -68,7 +61,7 @@ export default function ContactSection() {
                   type="button"
                   variant="outline"
                   onClick={handleCopyEmail}
-                  className="h-11 w-full space-x-2 rounded-lg border-white/15 bg-transparent! px-6 text-[15px] font-medium text-slate-200 transition-colors duration-150 hover:border-white/30 hover:bg-white/5! hover:text-white active:scale-[0.98] sm:w-auto"
+                  className="flex h-11 w-full gap-2 space-x-2 rounded-lg border-white/15 bg-transparent! px-6 text-[15px] font-medium text-slate-200 transition-colors duration-150 hover:border-white/30 hover:bg-white/5! hover:text-white active:scale-[0.98] sm:w-auto"
                 >
                   {copied ? (
                     <>

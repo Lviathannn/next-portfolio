@@ -31,9 +31,9 @@ export default function AboutSection() {
             <p className="mt-5 text-slate-500 dark:text-slate-300">
               I am a Frontend Engineer specializing in Next Js and Typescript,
               with a strong foundation in JavaScript and Typescript. Skilled in
-              designing and developing we bsites tailored to client requirements,
-              with a focus on performance, scalab ility, and delivering
-              exceptional user experiences.
+              designing and developing we bsites tailored to client
+              requirements, with a focus on performance, scalab ility, and
+              delivering exceptional user experiences.
             </p>
 
             <div className="mt-5 flex items-end gap-3">
@@ -46,8 +46,8 @@ export default function AboutSection() {
                   download="myCV.pdf"
                   className="dark:text-dark flex gap-3 text-white"
                 >
-                  Download CV
                   <Download size={18} />
+                  Download CV
                 </a>
               </Button>
 
