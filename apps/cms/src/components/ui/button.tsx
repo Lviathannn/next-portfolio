@@ -15,7 +15,7 @@ const buttonVariants = cva(
           "border border-input bg-transparent text-foreground hover:border-white/25 hover:bg-white/[0.04]",
         ghost:
           "text-muted-foreground hover:bg-white/[0.05] hover:text-foreground",
-        destructive: "bg-destructive text-white hover:bg-destructive/90",
+        destructive: "bg-red-600 text-white hover:bg-red-500",
       },
       size: {
         default: "h-10 px-4 py-2",

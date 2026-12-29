@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
   Drawer,
   DrawerContent,
@@ -126,6 +127,8 @@ export function TerminalWorkspace() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [detailCommand, setDetailCommand] =
     useState<TerminalCommandRecord | null>(null);
+  const [pendingDeleteCommand, setPendingDeleteCommand] =
+    useState<TerminalCommandRecord | null>(null);
 
   // Mobile filter drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -202,14 +205,17 @@ export function TerminalWorkspace() {
     });
   };
 
-  const handleDelete = (item: TerminalCommandRecord) => {
-    deleteMutation.mutate(item.id, {
+  const handleConfirmDelete = () => {
+    if (!pendingDeleteCommand) return;
+    const target = pendingDeleteCommand;
+    deleteMutation.mutate(target.id, {
       onSuccess: () => {
-        if (detailCommand?.id === item.id) {
+        if (detailCommand?.id === target.id) {
           setDetailCommand(null);
         }
-        toast.success("Command removed", {
-          description: `$ ${item.command} removed from terminal registry`,
+        setPendingDeleteCommand(null);
+        toast.success("Command deleted", {
+          description: `$ ${target.command} removed from terminal registry`,
         });
       },
     });
@@ -235,7 +241,7 @@ export function TerminalWorkspace() {
 
       {/* Filter toolbar */}
       <div className="space-y-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2.5">
           <div className="relative flex-1 lg:w-lg lg:flex-none">
             <Search
               size={15}
@@ -310,37 +316,37 @@ export function TerminalWorkspace() {
               options={statusOptions}
               className="w-32"
             />
-
-            {hasActiveFilters && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleResetFilters}
-                className="h-9 px-2.5 text-xs"
-              >
-                <RotateCcw size={13} strokeWidth={1.5} />
-                <span>Reset</span>
-              </Button>
-            )}
           </div>
         </div>
 
-        {/* Quiet status count */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+        {/* Quiet status count + reset */}
+        <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
           <p className="text-muted-foreground font-mono text-xs tabular-nums">
             Showing {filteredCommands.length} of {commands.length} commands ·{" "}
             {activeCount} active
           </p>
 
-          <p className="text-muted-foreground/80 hidden font-mono text-[11px] sm:block">
-            Built-in: <span className="text-slate-300">help</span>,{" "}
-            <span className="text-slate-300">clear</span>
-          </p>
+          <div className="flex items-center gap-3">
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="text-muted-foreground hover:text-foreground inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md px-2 font-mono text-[11px] transition-colors hover:bg-white/[0.05]"
+              >
+                <RotateCcw size={12} strokeWidth={1.5} />
+                <span>Reset filters</span>
+              </button>
+            ) : (
+              <p className="text-muted-foreground/80 hidden font-mono text-[11px] sm:block">
+                Built-in: <span className="text-slate-300">help</span>,{" "}
+                <span className="text-slate-300">clear</span>
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Command list */}
+      {/* Command cards grid */}
       {filteredCommands.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 bg-white/[0.015] px-6 py-14 text-center">
           <p className="text-foreground text-sm font-medium">
@@ -362,7 +368,7 @@ export function TerminalWorkspace() {
           )}
         </div>
       ) : (
-        <div className="divide-y divide-white/[0.07] overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.015]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filteredCommands.map((item) => {
             const templateLabel =
               item.outputType === "bound"
@@ -372,51 +378,29 @@ export function TerminalWorkspace() {
             return (
               <article
                 key={item.id}
-                className="group flex items-center gap-4 px-4 py-3.5 transition-colors duration-150 hover:bg-white/[0.02] sm:px-5"
+                className="group flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.015] transition-colors duration-150 hover:border-white/16"
               >
-                {/* Command + description + aliases */}
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <button
-                      type="button"
-                      onClick={() => setDetailCommand(item)}
-                      className="focus-visible:ring-ring group/cmd inline-flex cursor-pointer items-center gap-1.5 rounded font-mono text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
-                    >
-                      <span className="text-primary">$</span>
-                      <span
-                        className={cn(
-                          "transition-colors duration-150",
-                          item.enabled
-                            ? "text-foreground group-hover/cmd:text-primary"
-                            : "text-muted-foreground line-through",
-                        )}
-                      >
-                        {item.command}
-                      </span>
-                    </button>
-
-                    <span className="text-muted-foreground rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px]">
-                      {templateLabel}
-                    </span>
-
-                    {item.aliases.length > 0 && (
-                      <span className="text-muted-foreground hidden font-mono text-[11px] sm:inline">
-                        alias: {item.aliases.join(", ")}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-muted-foreground truncate text-xs sm:text-sm">
-                    {item.description}
-                  </p>
-                </div>
-
-                {/* Status dot + minimal actions */}
-                <div className="flex shrink-0 items-center gap-1">
-                  <span
-                    className="text-muted-foreground mr-2 hidden items-center gap-1.5 font-mono text-[11px] md:inline-flex"
-                    title={item.enabled ? "Active in terminal" : "Hidden"}
+                {/* Terminal prompt card header */}
+                <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] bg-[#0b0d12] px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => setDetailCommand(item)}
+                    className="focus-visible:ring-ring group/cmd inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded font-mono text-sm font-medium focus-visible:ring-2 focus-visible:outline-none"
                   >
+                    <span className="text-primary shrink-0">$</span>
+                    <span
+                      className={cn(
+                        "truncate transition-colors duration-150",
+                        item.enabled
+                          ? "text-foreground group-hover/cmd:text-primary"
+                          : "text-muted-foreground line-through",
+                      )}
+                    >
+                      {item.command}
+                    </span>
+                  </button>
+
+                  <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px]">
                     <span
                       aria-hidden="true"
                       className={cn(
@@ -426,67 +410,91 @@ export function TerminalWorkspace() {
                     />
                     {item.enabled ? "Active" : "Hidden"}
                   </span>
+                </div>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleToggleEnabled(item)}
-                    aria-label={
-                      item.enabled
-                        ? `Hide ${item.command}`
-                        : `Enable ${item.command}`
-                    }
-                    title={item.enabled ? "Hide command" : "Enable command"}
-                    className={cn(
-                      "size-8",
-                      item.enabled
-                        ? "text-primary hover:text-primary"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    <Power size={15} strokeWidth={1.5} />
-                  </Button>
+                {/* Card body */}
+                <div className="flex flex-1 flex-col gap-3 p-4">
+                  <p className="line-clamp-2 text-sm leading-relaxed text-slate-300">
+                    {item.description}
+                  </p>
 
-                  <Button
+                  <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-muted-foreground rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px]">
+                      {templateLabel}
+                    </span>
+
+                    {item.aliases.map((alias) => (
+                      <span
+                        key={alias}
+                        className="text-muted-foreground/80 rounded-md border border-white/[0.06] bg-white/[0.02] px-2 py-0.5 font-mono text-[11px]"
+                      >
+                        {alias}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Card footer actions */}
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-2.5">
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="icon"
                     onClick={() => setDetailCommand(item)}
-                    aria-label={`Preview ${item.command}`}
-                    title="Preview output"
-                    className="size-8"
+                    className="hover:text-primary inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors duration-150"
                   >
-                    <Eye size={15} strokeWidth={1.5} />
-                  </Button>
+                    <Eye size={13} strokeWidth={1.5} />
+                    <span>Preview</span>
+                  </button>
 
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                  >
-                    <Link
-                      to="/terminal/$id/edit"
-                      params={{ id: item.id }}
-                      aria-label={`Edit ${item.command}`}
-                      title="Edit command"
+                  <div className="flex items-center gap-0.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleToggleEnabled(item)}
+                      aria-label={
+                        item.enabled
+                          ? `Hide ${item.command}`
+                          : `Enable ${item.command}`
+                      }
+                      title={item.enabled ? "Hide command" : "Enable command"}
+                      className={cn(
+                        "size-7",
+                        item.enabled
+                          ? "text-primary hover:text-primary"
+                          : "text-muted-foreground",
+                      )}
                     >
-                      <Pencil size={15} strokeWidth={1.5} />
-                    </Link>
-                  </Button>
+                      <Power size={14} strokeWidth={1.5} />
+                    </Button>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDelete(item)}
-                    aria-label={`Delete ${item.command}`}
-                    title="Delete command"
-                    className="hover:bg-destructive/15 hover:text-destructive size-8"
-                  >
-                    <Trash2 size={15} strokeWidth={1.5} />
-                  </Button>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                    >
+                      <Link
+                        to="/terminal/$id/edit"
+                        params={{ id: item.id }}
+                        aria-label={`Edit ${item.command}`}
+                        title="Edit command"
+                      >
+                        <Pencil size={14} strokeWidth={1.5} />
+                      </Link>
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setPendingDeleteCommand(item)}
+                      aria-label={`Delete ${item.command}`}
+                      title="Delete command"
+                      className="hover:bg-destructive/15 hover:text-destructive size-7"
+                    >
+                      <Trash2 size={14} strokeWidth={1.5} />
+                    </Button>
+                  </div>
                 </div>
               </article>
             );
@@ -608,6 +616,39 @@ export function TerminalWorkspace() {
       <TerminalDetailModal
         command={detailCommand}
         onClose={() => setDetailCommand(null)}
+      />
+
+      {/* Delete confirmation modal */}
+      <ConfirmDeleteDialog
+        open={Boolean(pendingDeleteCommand)}
+        title="Delete terminal command"
+        description="This removes the command and its aliases from the portfolio terminal and help list."
+        confirmLabel="Delete command"
+        isPending={deleteMutation.isPending}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteCommand(null);
+        }}
+        onConfirm={handleConfirmDelete}
+        preview={
+          pendingDeleteCommand && (
+            <div className="space-y-1.5 rounded-xl border border-white/[0.08] bg-[#0b0d12] p-3.5">
+              <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                <span className="text-foreground font-medium">
+                  <span className="text-primary mr-1.5">$</span>
+                  {pendingDeleteCommand.command}
+                </span>
+                <span className="text-muted-foreground text-[11px]">
+                  {pendingDeleteCommand.outputType === "bound"
+                    ? `Bound · ${getBoundSourceLabel(pendingDeleteCommand.boundSource)}`
+                    : getOutputTypeLabel(pendingDeleteCommand.outputType)}
+                </span>
+              </div>
+              <p className="text-muted-foreground truncate text-xs">
+                {pendingDeleteCommand.description}
+              </p>
+            </div>
+          )
+        }
       />
     </section>
   );

@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
   Drawer,
   DrawerContent,
@@ -61,9 +62,11 @@ export function SkillsWorkspace() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 
-  // Create / Edit modal state
+  // Create / Edit & Delete modal state
   const [formOpen, setFormOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<SkillRecord | null>(null);
+  const [pendingDeleteSkill, setPendingDeleteSkill] =
+    useState<SkillRecord | null>(null);
 
   // Mobile filter drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -120,11 +123,14 @@ export function SkillsWorkspace() {
     setTypeFilter("all");
   };
 
-  const handleDelete = (skill: SkillRecord) => {
-    deleteMutation.mutate(skill.id, {
+  const handleConfirmDelete = () => {
+    if (!pendingDeleteSkill) return;
+    const target = pendingDeleteSkill;
+    deleteMutation.mutate(target.id, {
       onSuccess: () => {
-        toast.success("Skill removed", {
-          description: `${skill.name} removed from skills catalog`,
+        setPendingDeleteSkill(null);
+        toast.success("Skill deleted", {
+          description: `${target.name} removed from skills catalog`,
         });
       },
     });
@@ -236,23 +242,36 @@ export function SkillsWorkspace() {
           </div>
         </div>
 
-        {/* Quiet results count */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+        {/* Quiet results count + active filter pill + reset */}
+        <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
           <p className="text-muted-foreground font-mono text-xs tabular-nums">
             Showing {filteredSkills.length} of {skills.length}{" "}
             {skills.length === 1 ? "skill" : "skills"}
           </p>
 
-          {typeFilter !== "all" && (
-            <button
-              type="button"
-              onClick={() => setTypeFilter("all")}
-              className="border-primary/35 bg-primary/10 text-primary hover:bg-primary/15 inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors lg:hidden"
-            >
-              <span>{typeFilter}</span>
-              <X size={11} strokeWidth={1.75} />
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {typeFilter !== "all" && (
+              <button
+                type="button"
+                onClick={() => setTypeFilter("all")}
+                className="border-primary/35 bg-primary/10 text-primary hover:bg-primary/15 inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors lg:hidden"
+              >
+                <span>{typeFilter}</span>
+                <X size={11} strokeWidth={1.75} />
+              </button>
+            )}
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="text-muted-foreground hover:text-foreground inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md px-2 font-mono text-[11px] transition-colors hover:bg-white/[0.05]"
+              >
+                <RotateCcw size={12} strokeWidth={1.5} />
+                <span>Reset filters</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -329,7 +348,7 @@ export function SkillsWorkspace() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={() => handleDelete(skill)}
+                  onClick={() => setPendingDeleteSkill(skill)}
                   aria-label={`Delete ${skill.name}`}
                   title="Delete skill"
                   className="hover:bg-destructive/15 hover:text-destructive size-8"
@@ -427,6 +446,40 @@ export function SkillsWorkspace() {
         open={formOpen}
         skill={editingSkill}
         onOpenChange={setFormOpen}
+      />
+
+      {/* Delete confirmation modal */}
+      <ConfirmDeleteDialog
+        open={Boolean(pendingDeleteSkill)}
+        title="Delete skill"
+        description="This removes the skill from /skills and the homepage tech stack card."
+        confirmLabel="Delete skill"
+        isPending={deleteMutation.isPending}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteSkill(null);
+        }}
+        onConfirm={handleConfirmDelete}
+        preview={
+          pendingDeleteSkill && (
+            <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#0b0d12] p-3">
+              <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.08] bg-white/[0.03] p-2">
+                <img
+                  src={pendingDeleteSkill.image}
+                  alt={pendingDeleteSkill.name}
+                  className="size-full object-contain"
+                />
+              </div>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="text-foreground truncate text-sm font-medium">
+                  {pendingDeleteSkill.name}
+                </p>
+                <p className="text-muted-foreground font-mono text-xs">
+                  {pendingDeleteSkill.type}
+                </p>
+              </div>
+            </div>
+          )
+        }
       />
     </section>
   );

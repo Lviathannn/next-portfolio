@@ -1,391 +1,489 @@
-import { useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import {
-  AlertCircle,
   Check,
+  ChevronDown,
   Copy,
-  ExternalLink,
+  Eye,
   FileText,
+  Filter,
   Images,
-  Loader2,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   Trash2,
-  Upload,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
-  deleteMedia,
-  formatBytes,
-  listMedia,
-  uploadMedia,
-  type MediaItem,
-} from "@/lib/media-api";
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { Input } from "@/components/ui/input";
+import { formatBytes, type MediaItem } from "@/lib/media-api";
 import { cn } from "@/lib/utils";
+import {
+  useDeleteGalleryMediaMutation,
+  useGalleryMediaQuery,
+} from "../gallery-store";
+import { DeleteMediaDialog } from "./DeleteMediaDialog";
+import { GalleryDetailModal } from "./GalleryDetailModal";
 
-type MediaFilter = "all" | "image" | "raw";
+type MediaTypeFilter = "all" | "image" | "raw";
 
-const FILTER_TABS: { value: MediaFilter; label: string }[] = [
+const TYPE_OPTIONS: { value: MediaTypeFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "image", label: "Images" },
   { value: "raw", label: "Documents" },
 ];
 
+function filterMediaList(
+  items: MediaItem[],
+  filters: {
+    search: string;
+    type: MediaTypeFilter;
+    folder: string;
+  },
+): MediaItem[] {
+  const query = filters.search.trim().toLowerCase();
+
+  return items.filter((item) => {
+    if (filters.type !== "all" && item.resourceType !== filters.type) {
+      return false;
+    }
+
+    if (filters.folder !== "all" && item.folder !== filters.folder) {
+      return false;
+    }
+
+    if (!query) return true;
+
+    return (
+      item.filename.toLowerCase().includes(query) ||
+      item.folder.toLowerCase().includes(query) ||
+      (item.alt?.toLowerCase().includes(query) ?? false)
+    );
+  });
+}
+
 export function GalleryWorkspace() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const queryClient = useQueryClient();
-  const [filter, setFilter] = useState<MediaFilter>("all");
+  const { data: items = [] } = useGalleryMediaQuery();
+  const deleteMutation = useDeleteGalleryMediaMutation();
+
   const [search, setSearch] = useState("");
-  const [isDragging, setIsDragging] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<MediaTypeFilter>("all");
+  const [folderFilter, setFolderFilter] = useState("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const mediaQuery = useQuery({
-    queryKey: ["media", filter],
-    queryFn: () => listMedia(filter === "all" ? undefined : filter),
-  });
+  // View lightbox & delete confirmation modal state
+  const [detailItem, setDetailItem] = useState<MediaItem | null>(null);
+  const [pendingDeleteItem, setPendingDeleteItem] = useState<MediaItem | null>(
+    null,
+  );
 
-  const uploadMutation = useMutation({
-    mutationFn: (file: File) => uploadMedia({ file }),
-    onMutate: (file) => {
-      const toastId = toast.loading("Uploading media", {
-        description: `Uploading ${file.name} to Cloudinary...`,
-      });
-      return { toastId };
-    },
-    onSuccess: async (item, _file, context) => {
-      await queryClient.invalidateQueries({ queryKey: ["media"] });
-      toast.success("Media uploaded", {
-        id: context?.toastId,
-        description: `${item.filename} is ready in your library.`,
-      });
-    },
-    onError: (error, _file, context) => {
-      toast.error("Upload failed", {
-        id: context?.toastId,
-        description:
-          error instanceof Error ? error.message : "Could not upload media",
-      });
-    },
-  });
+  // Mobile filter drawer state
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [draftType, setDraftType] = useState<MediaTypeFilter>("all");
+  const [draftFolder, setDraftFolder] = useState("all");
 
-  const deleteMutation = useMutation({
-    mutationFn: (item: MediaItem) => deleteMedia(item.id),
-    onMutate: (item) => {
-      const toastId = toast.loading("Deleting media", {
-        description: `Removing ${item.filename} from Cloudinary...`,
-      });
-      return { toastId };
-    },
-    onSuccess: async (_data, item, context) => {
-      await queryClient.invalidateQueries({ queryKey: ["media"] });
-      toast.success("Media deleted", {
-        id: context?.toastId,
-        description: `${item.filename} has been removed.`,
-      });
-    },
-    onError: (error, _item, context) => {
-      toast.error("Delete failed", {
-        id: context?.toastId,
-        description:
-          error instanceof Error ? error.message : "Could not delete media",
-      });
-    },
-  });
+  const folderOptions = useMemo(() => {
+    const unique = Array.from(new Set(items.map((item) => item.folder))).sort();
+    return [
+      { value: "all", label: "All folders" },
+      ...unique.map((folder) => ({ value: folder, label: folder })),
+    ];
+  }, [items]);
 
-  const handleFiles = (files: FileList | null) => {
-    const file = files?.[0];
-    if (!file) return;
-    uploadMutation.mutate(file);
+  const countsByType = useMemo(() => {
+    const counts: Record<MediaTypeFilter, number> = {
+      all: items.length,
+      image: 0,
+      raw: 0,
+    };
+    for (const item of items) {
+      if (item.resourceType === "image") counts.image += 1;
+      else if (item.resourceType === "raw") counts.raw += 1;
+    }
+    return counts;
+  }, [items]);
+
+  const filteredItems = useMemo(
+    () =>
+      filterMediaList(items, {
+        search,
+        type: typeFilter,
+        folder: folderFilter,
+      }),
+    [items, search, typeFilter, folderFilter],
+  );
+
+  const draftMatchCount = useMemo(
+    () =>
+      filterMediaList(items, {
+        search,
+        type: draftType,
+        folder: draftFolder,
+      }).length,
+    [items, search, draftType, draftFolder],
+  );
+
+  const totalBytes = useMemo(
+    () => filteredItems.reduce((sum, item) => sum + item.bytes, 0),
+    [filteredItems],
+  );
+
+  const activeFilterCount =
+    (typeFilter !== "all" ? 1 : 0) + (folderFilter !== "all" ? 1 : 0);
+  const hasActiveFilters = search.trim().length > 0 || activeFilterCount > 0;
+
+  const handleOpenDrawer = () => {
+    setDraftType(typeFilter);
+    setDraftFolder(folderFilter);
+    setDrawerOpen(true);
+  };
+
+  const handleApplyDrawer = () => {
+    setTypeFilter(draftType);
+    setFolderFilter(draftFolder);
+    setDrawerOpen(false);
+  };
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setTypeFilter("all");
+    setFolderFilter("all");
   };
 
   const handleCopyUrl = async (item: MediaItem) => {
     try {
       await navigator.clipboard.writeText(item.url);
       setCopiedId(item.id);
-      toast.success("URL copied", {
-        description: item.filename,
-      });
+      toast.success("URL copied", { description: item.filename });
       window.setTimeout(() => {
         setCopiedId((prev) => (prev === item.id ? null : prev));
-      }, 2000);
+      }, 1800);
     } catch {
       toast.error("Could not copy URL");
     }
   };
 
-  const items = mediaQuery.data?.data ?? [];
-  const isConfigured = mediaQuery.data?.configured ?? true;
+  const handleConfirmDelete = (item: MediaItem) => {
+    const toastId = toast.loading("Deleting asset", {
+      description: `Removing ${item.filename}...`,
+    });
 
-  const filteredItems = search.trim()
-    ? items.filter(
-        (item) =>
-          item.filename.toLowerCase().includes(search.trim().toLowerCase()) ||
-          item.alt?.toLowerCase().includes(search.trim().toLowerCase()) ||
-          item.folder.toLowerCase().includes(search.trim().toLowerCase()),
-      )
-    : items;
+    deleteMutation.mutate(item.id, {
+      onSuccess: () => {
+        if (detailItem?.id === item.id) {
+          setDetailItem(null);
+        }
+        setPendingDeleteItem(null);
+        toast.success("Asset deleted", {
+          id: toastId,
+          description: `${item.filename} removed from gallery`,
+        });
+      },
+      onError: (error) => {
+        toast.error("Delete failed", {
+          id: toastId,
+          description:
+            error instanceof Error ? error.message : "Could not delete asset",
+        });
+      },
+    });
+  };
 
   return (
     <section className="space-y-6">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*,application/pdf"
-        className="hidden"
-        onChange={(e) => {
-          handleFiles(e.target.files);
-          e.target.value = "";
-        }}
-      />
-
       <PageHeader
         icon={Images}
         title="Gallery"
-        subtitle="Upload, inspect, and manage Cloudinary images and PDF documents across your portfolio."
-        actions={
-          <Button
-            type="button"
-            size="lg"
-            disabled={uploadMutation.isPending}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            {uploadMutation.isPending ? (
-              <Loader2 size={15} strokeWidth={1.75} className="animate-spin" />
-            ) : (
-              <Upload size={15} strokeWidth={1.75} />
-            )}
-            Upload media
-          </Button>
-        }
+        subtitle="Inspect and clean up Cloudinary images and PDF documents uploaded through CMS forms"
       />
 
-      {!isConfigured && (
-        <div
-          role="alert"
-          className="flex items-start gap-3 rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200"
-        >
-          <AlertCircle
-            size={15}
-            strokeWidth={1.75}
-            className="mt-0.5 shrink-0"
-          />
-          <span>
-            Cloudinary credentials are not configured yet. Set{" "}
-            <code className="font-mono text-amber-100">
-              CLOUDINARY_CLOUD_NAME
-            </code>
-            ,{" "}
-            <code className="font-mono text-amber-100">CLOUDINARY_API_KEY</code>
-            , and{" "}
-            <code className="font-mono text-amber-100">
-              CLOUDINARY_API_SECRET
-            </code>{" "}
-            in <code className="font-mono text-amber-100">apps/api/.env</code>.
-          </span>
-        </div>
-      )}
-
-      {/* Drag & drop uploader */}
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setIsDragging(false);
-          handleFiles(e.dataTransfer.files);
-        }}
-        className={cn(
-          "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 py-8 text-center transition-[border-color,background-color] duration-150",
-          isDragging
-            ? "border-primary bg-primary/[0.06]"
-            : "border-white/12 bg-white/[0.015] hover:border-white/20",
-        )}
-      >
-        <Upload
-          size={18}
-          strokeWidth={1.5}
-          className={isDragging ? "text-primary" : "text-muted-foreground"}
-        />
-        <p className="text-foreground text-sm font-medium">
-          Drop an image or PDF here, or{" "}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="text-primary cursor-pointer underline-offset-4 hover:underline"
-          >
-            browse files
-          </button>
-        </p>
-        <p className="text-muted-foreground font-mono text-xs">
-          JPEG, PNG, WebP, GIF, SVG, AVIF, PDF · Max 10 MB
-        </p>
-      </div>
-
-      {/* Filter & search bar */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-1">
-          {FILTER_TABS.map((tab) => {
-            const active = filter === tab.value;
-            return (
+      {/* Search + Filters (View & Delete only — no upload controls) */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="relative flex-1 lg:w-lg lg:flex-none">
+            <Search
+              size={15}
+              strokeWidth={1.5}
+              aria-hidden="true"
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+            />
+            <Input
+              type="text"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search filename or folder"
+              className="h-9 pr-8 pl-9 text-xs"
+            />
+            {search && (
               <button
-                key={tab.value}
                 type="button"
-                onClick={() => setFilter(tab.value)}
-                className={cn(
-                  "cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors duration-150",
-                  active
-                    ? "text-foreground bg-white/[0.08]"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded transition-colors"
               >
-                {tab.label}
+                <X size={13} strokeWidth={1.75} />
               </button>
-            );
-          })}
+            )}
+          </div>
+
+          {/* Mobile: Filter button opening Drawer */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleOpenDrawer}
+            aria-label="Filter media"
+            className={cn(
+              "h-9 shrink-0 px-3 text-xs lg:hidden",
+              activeFilterCount > 0 &&
+                "border-primary/40 bg-primary/6 text-foreground",
+            )}
+          >
+            <Filter size={14} strokeWidth={1.5} />
+            {activeFilterCount > 0 && (
+              <span className="bg-primary text-primary-foreground inline-flex size-4 items-center justify-center rounded-full font-mono text-[10px] font-medium tabular-nums">
+                {activeFilterCount}
+              </span>
+            )}
+          </Button>
+
+          {/* Desktop: segmented Type tabs + Folder select */}
+          <div className="hidden lg:flex lg:items-center lg:gap-2">
+            <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-1">
+              {TYPE_OPTIONS.map((option) => {
+                const active = typeFilter === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setTypeFilter(option.value)}
+                    className={cn(
+                      "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150",
+                      active
+                        ? "text-foreground bg-white/[0.08]"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <span>{option.label}</span>
+                    <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                      {countsByType[option.value]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative w-36">
+              <select
+                aria-label="Filter by folder"
+                value={folderFilter}
+                onChange={(event) => setFolderFilter(event.target.value)}
+                className="text-foreground focus-visible:border-primary focus-visible:ring-ring/25 h-9 w-full cursor-pointer appearance-none rounded-lg border border-white/12 bg-[#0b0d12] pr-8 pl-3 text-xs transition-[border-color,background-color] duration-150 hover:border-white/24 focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {folderOptions.map((option) => (
+                  <option
+                    key={option.value}
+                    value={option.value}
+                    className="bg-[#11131a] text-slate-100"
+                  >
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={14}
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className="text-muted-foreground pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="relative w-full sm:max-w-xs">
-          <Search
-            size={14}
-            strokeWidth={1.5}
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
-          />
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search filename..."
-            className="h-9 pl-9 text-xs"
-          />
+        {/* Quiet inventory summary + active filter pills + reset */}
+        <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+          <p className="text-muted-foreground font-mono text-xs tabular-nums">
+            Showing {filteredItems.length} of {items.length}{" "}
+            {items.length === 1 ? "file" : "files"} · {formatBytes(totalBytes)}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {activeFilterCount > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 lg:hidden">
+                {typeFilter !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => setTypeFilter("all")}
+                    className="border-primary/35 bg-primary/10 text-primary inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px]"
+                  >
+                    <span>
+                      {typeFilter === "image" ? "Images" : "Documents"}
+                    </span>
+                    <X size={11} strokeWidth={1.75} />
+                  </button>
+                )}
+
+                {folderFilter !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => setFolderFilter("all")}
+                    className="border-primary/35 bg-primary/10 text-primary inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px]"
+                  >
+                    <span>{folderFilter}</span>
+                    <X size={11} strokeWidth={1.75} />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="text-muted-foreground hover:text-foreground inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md px-2 font-mono text-[11px] transition-colors hover:bg-white/[0.05]"
+              >
+                <RotateCcw size={12} strokeWidth={1.5} />
+                <span>Reset filters</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Media grid */}
-      {mediaQuery.isPending ? (
-        <div className="text-muted-foreground flex items-center justify-center gap-2 py-16 font-mono text-xs">
-          <Loader2 size={15} strokeWidth={1.5} className="animate-spin" />
-          Loading media library...
-        </div>
-      ) : mediaQuery.isError ? (
-        <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-xl border px-4 py-6 text-center text-sm">
-          {mediaQuery.error instanceof Error
-            ? mediaQuery.error.message
-            : "Failed to load media"}
-        </div>
-      ) : filteredItems.length === 0 ? (
-        <div className="rounded-xl border border-white/[0.07] bg-white/[0.015] px-6 py-14 text-center">
+      {/* Media inventory grid */}
+      {filteredItems.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 bg-white/[0.015] px-6 py-14 text-center">
           <p className="text-foreground text-sm font-medium">
-            No media files yet
+            {items.length === 0
+              ? "No media assets stored"
+              : "No matching files"}
           </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Upload your first image or PDF to store it in Cloudinary.
+          <p className="text-muted-foreground max-w-sm text-xs leading-relaxed">
+            {items.length === 0
+              ? "Assets uploaded via Landing Page, Projects, or Skills forms will appear here."
+              : "Adjust your search query or filter selections to view more files."}
           </p>
+          {hasActiveFilters && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleResetFilters}
+              className="mt-1"
+            >
+              Clear filters
+            </Button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredItems.map((item) => {
             const isImage = item.resourceType === "image";
-            const isDeleting =
-              deleteMutation.isPending &&
-              deleteMutation.variables?.id === item.id;
+            const isIconAsset = item.folder === "skills";
 
             return (
               <article
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.02] transition-colors duration-150 hover:border-white/15"
+                className="group flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.015] transition-colors duration-150 hover:border-white/15"
               >
-                <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden border-b border-white/[0.07] bg-[#0b0d12]">
+                <button
+                  type="button"
+                  onClick={() => setDetailItem(item)}
+                  aria-label={`Inspect ${item.filename}`}
+                  className="focus-visible:ring-ring relative flex aspect-[16/10] w-full cursor-pointer items-center justify-center overflow-hidden border-b border-white/[0.07] bg-[#0b0d12] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                >
                   {isImage ? (
                     <img
                       src={item.url}
                       alt={item.alt || item.filename}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                      className={cn(
+                        "transition-transform duration-200 group-hover:scale-[1.03]",
+                        isIconAsset
+                          ? "h-16 w-16 object-contain"
+                          : "h-full w-full object-cover object-top",
+                      )}
                     />
                   ) : (
                     <div className="text-muted-foreground flex flex-col items-center gap-2">
                       <FileText
-                        size={28}
+                        size={26}
                         strokeWidth={1.5}
                         className="text-primary"
                       />
-                      <span className="font-mono text-xs uppercase">
+                      <span className="font-mono text-[11px] uppercase">
                         {item.format || "PDF"}
                       </span>
                     </div>
                   )}
-                </div>
+                </button>
 
-                <div className="flex flex-1 flex-col gap-3 p-3.5">
-                  <div className="min-w-0 space-y-1">
+                <div className="flex items-center justify-between gap-2 px-3.5 py-3">
+                  <div className="min-w-0 flex-1 space-y-0.5">
                     <p
                       title={item.filename}
-                      className="text-foreground truncate text-sm font-medium"
+                      className="text-foreground truncate font-mono text-xs font-medium"
                     >
                       {item.filename}
                     </p>
                     <p className="text-muted-foreground font-mono text-[11px] tabular-nums">
-                      {formatBytes(item.bytes)}
-                      {item.width && item.height
-                        ? ` · ${item.width}×${item.height}`
-                        : ""}
-                      {item.format ? ` · ${item.format}` : ""}
+                      {formatBytes(item.bytes)} · {item.folder}
                     </p>
                   </div>
 
-                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
-                    <button
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setDetailItem(item)}
+                      aria-label={`View ${item.filename}`}
+                      title="Inspect asset"
+                      className="size-8"
+                    >
+                      <Eye size={14} strokeWidth={1.5} />
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => void handleCopyUrl(item)}
-                      className="hover:text-primary inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors"
+                      aria-label={`Copy URL for ${item.filename}`}
+                      title="Copy URL"
+                      className="size-8"
                     >
                       {copiedId === item.id ? (
                         <Check
-                          size={13}
+                          size={14}
                           strokeWidth={1.75}
                           className="text-primary"
                         />
                       ) : (
-                        <Copy size={13} strokeWidth={1.5} />
+                        <Copy size={14} strokeWidth={1.5} />
                       )}
-                      <span>
-                        {copiedId === item.id ? "Copied" : "Copy URL"}
-                      </span>
-                    </button>
+                    </Button>
 
-                    <div className="flex items-center gap-1">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Open ${item.filename}`}
-                        className="text-muted-foreground hover:text-foreground flex size-7 items-center justify-center rounded-md transition-colors hover:bg-white/[0.06]"
-                      >
-                        <ExternalLink size={13} strokeWidth={1.5} />
-                      </a>
-                      <button
-                        type="button"
-                        disabled={isDeleting}
-                        aria-label={`Delete ${item.filename}`}
-                        onClick={() => deleteMutation.mutate(item)}
-                        className="text-muted-foreground hover:bg-destructive/15 hover:text-destructive flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors disabled:opacity-50"
-                      >
-                        {isDeleting ? (
-                          <Loader2
-                            size={13}
-                            strokeWidth={1.5}
-                            className="animate-spin"
-                          />
-                        ) : (
-                          <Trash2 size={13} strokeWidth={1.5} />
-                        )}
-                      </button>
-                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setPendingDeleteItem(item)}
+                      aria-label={`Delete ${item.filename}`}
+                      title="Delete file"
+                      className="hover:bg-destructive/15 hover:text-destructive size-8"
+                    >
+                      <Trash2 size={14} strokeWidth={1.5} />
+                    </Button>
                   </div>
                 </div>
               </article>
@@ -393,6 +491,131 @@ export function GalleryWorkspace() {
           })}
         </div>
       )}
+
+      {/* Mobile filter drawer */}
+      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <DrawerContent>
+          <DrawerHeader>
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal
+                size={16}
+                strokeWidth={1.5}
+                className="text-primary"
+              />
+              <DrawerTitle>Filter gallery</DrawerTitle>
+              <DrawerDescription className="sr-only">
+                Filter media assets by file type and Cloudinary folder
+              </DrawerDescription>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close filters"
+              className="size-8"
+            >
+              <X size={16} strokeWidth={1.5} />
+            </Button>
+          </DrawerHeader>
+
+          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+            <div className="space-y-2">
+              <p className="text-muted-foreground text-xs font-medium">Type</p>
+              <div className="flex flex-wrap gap-2">
+                {TYPE_OPTIONS.map((option) => {
+                  const active = draftType === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setDraftType(option.value)}
+                      className={cn(
+                        "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors duration-150",
+                        active
+                          ? "border-primary/50 bg-primary/12 text-primary font-medium"
+                          : "border-white/10 bg-[#0b0d12] text-slate-300 hover:border-white/20 hover:text-white",
+                      )}
+                    >
+                      <span>{option.label}</span>
+                      <span className="font-mono text-[11px] tabular-nums opacity-75">
+                        {countsByType[option.value]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-muted-foreground text-xs font-medium">
+                Folder
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {folderOptions.map((option) => {
+                  const active = draftFolder === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setDraftFolder(option.value)}
+                      className={cn(
+                        "cursor-pointer rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors duration-150",
+                        active
+                          ? "border-primary/50 bg-primary/12 text-primary font-medium"
+                          : "border-white/10 bg-[#0b0d12] text-slate-300 hover:border-white/20 hover:text-white",
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <DrawerFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={draftType === "all" && draftFolder === "all"}
+              onClick={() => {
+                setDraftType("all");
+                setDraftFolder("all");
+              }}
+              className="h-9 px-3.5"
+            >
+              <RotateCcw size={13} strokeWidth={1.5} />
+              <span>Reset</span>
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleApplyDrawer}
+              className="h-9 flex-1 sm:flex-none sm:px-5"
+            >
+              Show {draftMatchCount} {draftMatchCount === 1 ? "file" : "files"}
+            </Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+
+      {/* Lightbox view modal */}
+      <GalleryDetailModal
+        item={detailItem}
+        onClose={() => setDetailItem(null)}
+        onRequestDelete={(item) => setPendingDeleteItem(item)}
+      />
+
+      {/* Delete confirmation modal */}
+      <DeleteMediaDialog
+        item={pendingDeleteItem}
+        isDeleting={deleteMutation.isPending}
+        onClose={() => setPendingDeleteItem(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </section>
   );
 }

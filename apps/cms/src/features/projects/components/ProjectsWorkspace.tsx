@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
   Drawer,
   DrawerContent,
@@ -254,6 +255,8 @@ export function ProjectsWorkspace() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [selectedStacks, setSelectedStacks] = useState<string[]>([]);
+  const [pendingDeleteProject, setPendingDeleteProject] =
+    useState<ProjectRecord | null>(null);
 
   // Mobile filter drawer state (uses draft state applied on "Apply")
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -377,10 +380,16 @@ export function ProjectsWorkspace() {
     setSelectedStacks([]);
   };
 
-  const handleDeleteProject = (project: ProjectRecord) => {
-    deleteProjectMutation.mutate(project.id);
-    toast.success("Project removed", {
-      description: `${project.title} removed from projects list`,
+  const handleConfirmDeleteProject = () => {
+    if (!pendingDeleteProject) return;
+    const target = pendingDeleteProject;
+    deleteProjectMutation.mutate(target.id, {
+      onSuccess: () => {
+        setPendingDeleteProject(null);
+        toast.success("Project deleted", {
+          description: `${target.title} removed from projects catalog`,
+        });
+      },
     });
   };
 
@@ -402,7 +411,7 @@ export function ProjectsWorkspace() {
 
       {/* Filter toolbar */}
       <div className="space-y-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2.5">
           <div className="relative flex-1 lg:w-lg lg:flex-none">
             <Search
               size={15}
@@ -484,30 +493,17 @@ export function ProjectsWorkspace() {
               onClear={() => setSelectedStacks([])}
               className="w-40"
             />
-
-            {hasActiveFilters && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleResetFilters}
-                className="h-9 px-2.5 text-xs"
-              >
-                <RotateCcw size={13} strokeWidth={1.5} />
-                <span>Reset</span>
-              </Button>
-            )}
           </div>
         </div>
 
-        {/* Quiet count + active filter pills */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+        {/* Quiet count + active filter pills + reset */}
+        <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
           <p className="text-muted-foreground font-mono text-xs tabular-nums">
             Showing {filteredProjects.length} of {projects.length}{" "}
             {projects.length === 1 ? "project" : "projects"}
           </p>
 
-          {activeFilterCount > 0 && (
+          {(activeFilterCount > 0 || hasActiveFilters) && (
             <div className="flex flex-wrap items-center gap-1.5">
               {categoryFilter !== "all" && (
                 <button
@@ -542,12 +538,23 @@ export function ProjectsWorkspace() {
                   <X size={11} strokeWidth={1.75} />
                 </button>
               ))}
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="text-muted-foreground hover:text-foreground inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md px-2 font-mono text-[11px] transition-colors hover:bg-white/[0.05]"
+                >
+                  <RotateCcw size={12} strokeWidth={1.5} />
+                  <span>Reset filters</span>
+                </button>
+              )}
             </div>
           )}
         </div>
       </div>
 
-      {/* Simplified project list */}
+      {/* Project cards grid */}
       {filteredProjects.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 bg-white/[0.015] px-6 py-14 text-center">
           <p className="text-foreground text-sm font-medium">
@@ -569,7 +576,7 @@ export function ProjectsWorkspace() {
           )}
         </div>
       ) : (
-        <div className="divide-y divide-white/[0.07] overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.015]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filteredProjects.map((project) => {
             const visibleStack = project.techStack.slice(0, 3);
             const hiddenStackCount =
@@ -578,37 +585,43 @@ export function ProjectsWorkspace() {
             return (
               <article
                 key={project.id}
-                className="group flex items-center gap-4 px-4 py-3.5 transition-colors duration-150 hover:bg-white/[0.02] sm:px-5"
+                className="group flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.015] transition-colors duration-150 hover:border-white/16"
               >
-                {/* Compact 16:10 thumbnail */}
+                {/* 16:10 visual thumbnail */}
                 <Link
                   to="/projects/$slug"
                   params={{ slug: project.slug }}
                   aria-label={`Open details for ${project.title}`}
-                  className="focus-visible:ring-ring relative aspect-[16/10] w-20 shrink-0 overflow-hidden rounded-lg border border-white/[0.08] bg-[#0b0d12] focus-visible:ring-2 focus-visible:outline-none sm:w-28"
+                  className="focus-visible:ring-ring relative block aspect-[16/10] w-full overflow-hidden border-b border-white/[0.07] bg-[#0b0d12] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                 >
                   {project.thumbnail ? (
                     <img
                       src={project.thumbnail}
                       alt={project.title}
                       loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.02]"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center">
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center">
                       <Lock
-                        size={15}
+                        size={18}
                         strokeWidth={1.5}
                         className="text-muted-foreground"
                       />
+                      <span className="text-muted-foreground font-mono text-[11px]">
+                        Private internal project
+                      </span>
                     </div>
                   )}
                 </Link>
 
-                {/* Title + Category & Year + compact techstack */}
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <h2 className="text-foreground truncate text-sm font-medium sm:text-[15px]">
+                {/* Card body */}
+                <div className="flex flex-1 flex-col gap-3 p-4">
+                  <div className="space-y-1">
+                    <p className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                      {project.category} · {project.year}
+                    </p>
+                    <h2 className="text-foreground truncate text-[15px] leading-snug font-medium">
                       <Link
                         to="/projects/$slug"
                         params={{ slug: project.slug }}
@@ -617,10 +630,6 @@ export function ProjectsWorkspace() {
                         {project.title}
                       </Link>
                     </h2>
-
-                    <span className="text-muted-foreground font-mono text-xs tabular-nums">
-                      {project.category} · {project.year}
-                    </span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -650,51 +659,46 @@ export function ProjectsWorkspace() {
                   </div>
                 </div>
 
-                {/* Minimal row actions */}
-                <div className="flex shrink-0 items-center gap-1">
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
+                {/* Card footer actions */}
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-2.5">
+                  <Link
+                    to="/projects/$slug"
+                    params={{ slug: project.slug }}
+                    className="hover:text-primary inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors duration-150"
                   >
-                    <Link
-                      to="/projects/$slug"
-                      params={{ slug: project.slug }}
-                      aria-label={`View ${project.title} details`}
-                      title="View details"
-                    >
-                      <Eye size={15} strokeWidth={1.5} />
-                    </Link>
-                  </Button>
+                    <Eye size={13} strokeWidth={1.5} />
+                    <span>View details</span>
+                  </Link>
 
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                  >
-                    <Link
-                      to="/projects/$slug/edit"
-                      params={{ slug: project.slug }}
-                      aria-label={`Edit ${project.title}`}
-                      title="Edit project"
+                  <div className="flex items-center gap-0.5">
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
                     >
-                      <Pencil size={15} strokeWidth={1.5} />
-                    </Link>
-                  </Button>
+                      <Link
+                        to="/projects/$slug/edit"
+                        params={{ slug: project.slug }}
+                        aria-label={`Edit ${project.title}`}
+                        title="Edit project"
+                      >
+                        <Pencil size={14} strokeWidth={1.5} />
+                      </Link>
+                    </Button>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDeleteProject(project)}
-                    aria-label={`Delete ${project.title}`}
-                    title="Delete project"
-                    className="hover:bg-destructive/15 hover:text-destructive size-8"
-                  >
-                    <Trash2 size={15} strokeWidth={1.5} />
-                  </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setPendingDeleteProject(project)}
+                      aria-label={`Delete ${project.title}`}
+                      title="Delete project"
+                      className="hover:bg-destructive/15 hover:text-destructive size-7"
+                    >
+                      <Trash2 size={14} strokeWidth={1.5} />
+                    </Button>
+                  </div>
                 </div>
               </article>
             );
@@ -870,6 +874,48 @@ export function ProjectsWorkspace() {
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
+
+      <ConfirmDeleteDialog
+        open={Boolean(pendingDeleteProject)}
+        title="Delete project"
+        description="This removes the project entry and its WYSIWYG case study from your catalog."
+        confirmLabel="Delete project"
+        isPending={deleteProjectMutation.isPending}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteProject(null);
+        }}
+        onConfirm={handleConfirmDeleteProject}
+        preview={
+          pendingDeleteProject && (
+            <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#0b0d12] p-3">
+              <div className="flex aspect-[16/10] w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.08] bg-white/[0.03]">
+                {pendingDeleteProject.thumbnail ? (
+                  <img
+                    src={pendingDeleteProject.thumbnail}
+                    alt={pendingDeleteProject.title}
+                    className="size-full object-cover object-top"
+                  />
+                ) : (
+                  <Lock
+                    size={15}
+                    strokeWidth={1.5}
+                    className="text-muted-foreground"
+                  />
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <p className="text-foreground truncate text-sm font-medium">
+                  {pendingDeleteProject.title}
+                </p>
+                <p className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                  {pendingDeleteProject.category} · {pendingDeleteProject.year}
+                </p>
+              </div>
+            </div>
+          )
+        }
+      />
     </section>
   );
 }
