@@ -3,10 +3,12 @@ import {
   FolderKanban,
   Images,
   LayoutTemplate,
+  Terminal,
   type LucideIcon,
 } from "lucide-react";
 
-export type CmsRoutePath = "/" | "/projects" | "/skills" | "/gallery";
+export type CmsRoutePath =
+  "/" | "/projects" | "/skills" | "/terminal" | "/gallery";
 
 export type CmsNavItem = {
   label: string;
@@ -33,6 +35,12 @@ export const cmsNavItems: CmsNavItem[] = [
     to: "/skills",
     description: "Languages, libraries, frameworks, and development tools",
     icon: Code2,
+  },
+  {
+    label: "Terminal",
+    to: "/terminal",
+    description: "Interactive CLI commands, aliases, and output templates",
+    icon: Terminal,
   },
   {
     label: "Gallery",

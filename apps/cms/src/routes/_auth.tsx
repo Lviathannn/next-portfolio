@@ -1,9 +1,4 @@
-import {
-  Outlet,
-  createFileRoute,
-  redirect,
-  useRouterState,
-} from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/BrandLogo";
 import { AuthPreviewPanel } from "@/features/auth/components/AuthPreviewPanel";
 import { sessionQueryOptions } from "@/lib/session-query";
@@ -20,14 +15,6 @@ export const Route = createFileRoute("/_auth")({
 });
 
 function AuthLayout() {
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
-  });
-
-  const stepLabel = pathname.includes("forgot-password")
-    ? "02 / Reset password"
-    : "01 / Sign in";
-
   return (
     <div className="bg-background text-foreground grid min-h-screen w-full grid-cols-1 lg:grid-cols-12">
       <AuthPreviewPanel />
@@ -40,18 +27,14 @@ function AuthLayout() {
           <span className="text-muted-foreground hidden font-mono text-xs lg:inline">
             Private workspace
           </span>
-          <span className="text-muted-foreground font-mono text-xs">
-            {stepLabel}
-          </span>
         </div>
 
-        <div className="mx-auto my-12 w-full max-w-[380px]">
+        <div className="mx-auto my-12 w-full max-w-95">
           <Outlet />
         </div>
 
-        <footer className="border-border text-muted-foreground flex items-center justify-between border-t pt-6 font-mono text-xs">
-          <span>Muhammad Asrul</span>
-          <span>BetterAuth</span>
+        <footer className="border-border text-muted-foreground flex items-center justify-center border-t pt-6 font-mono text-xs">
+          &copy; 2026 Muhammad Asrul. All rights reserved.
         </footer>
       </main>
     </div>

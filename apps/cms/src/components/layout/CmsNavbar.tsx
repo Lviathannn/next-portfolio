@@ -26,6 +26,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import type { AuthSessionData } from "@/lib/session-query";
 import { getProjectBySlugSync } from "@/features/projects/projects-store";
+import { getTerminalCommandByIdSync } from "@/features/terminal/terminal-store";
 import { getNavItemByPathname } from "./nav-items";
 
 type CmsNavbarProps = {
@@ -65,6 +66,16 @@ export function CmsNavbar({ user, onOpenMobileSidebar }: CmsNavbarProps) {
   const isProjectEdit = projectSegments[1] === "edit";
   const activeProjectDetail = projectSlug
     ? getProjectBySlugSync(projectSlug)
+    : null;
+  const terminalSegments = pathname.startsWith("/terminal/")
+    ? pathname.slice("/terminal/".length).split("/").filter(Boolean)
+    : [];
+  const terminalEditId =
+    terminalSegments[0] && terminalSegments[0] !== "new"
+      ? terminalSegments[0]
+      : null;
+  const activeTerminalCommand = terminalEditId
+    ? getTerminalCommandByIdSync(terminalEditId)
     : null;
   const initials = getInitials(user.name, user.email);
 
@@ -162,6 +173,24 @@ export function CmsNavbar({ user, onOpenMobileSidebar }: CmsNavbarProps) {
                       </BreadcrumbPage>
                     </BreadcrumbItem>
                   )}
+                </>
+              ) : terminalSegments.length > 0 ? (
+                <>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link to="/terminal">Terminal</Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbPage>
+                      {terminalSegments[0] === "new"
+                        ? "Add Command"
+                        : activeTerminalCommand
+                          ? `Edit $ ${activeTerminalCommand.command}`
+                          : "Edit Command"}
+                    </BreadcrumbPage>
+                  </BreadcrumbItem>
                 </>
               ) : (
                 <BreadcrumbItem>

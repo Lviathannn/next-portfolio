@@ -18,8 +18,11 @@ import { Route as AuthenticatedGalleryRouteImport } from "./routes/_authenticate
 import { Route as AuthenticatedSkillsRouteImport } from "./routes/_authenticated/skills";
 import { Route as AuthenticatedProjectsIndexRouteImport } from "./routes/_authenticated/projects/index";
 import { Route as AuthenticatedProjectsNewRouteImport } from "./routes/_authenticated/projects/new";
+import { Route as AuthenticatedTerminalIndexRouteImport } from "./routes/_authenticated/terminal/index";
+import { Route as AuthenticatedTerminalNewRouteImport } from "./routes/_authenticated/terminal/new";
 import { Route as AuthenticatedProjectsSlugIndexRouteImport } from "./routes/_authenticated/projects/$slug/index";
 import { Route as AuthenticatedProjectsSlugEditRouteImport } from "./routes/_authenticated/projects/$slug/edit";
+import { Route as AuthenticatedTerminalIdEditRouteImport } from "./routes/_authenticated/terminal/$id/edit";
 
 const AuthRoute = AuthRouteImport.update({
   id: "/_auth",
@@ -66,6 +69,18 @@ const AuthenticatedProjectsNewRoute =
     path: "/projects/new",
     getParentRoute: () => AuthenticatedRoute,
   } as any);
+const AuthenticatedTerminalIndexRoute =
+  AuthenticatedTerminalIndexRouteImport.update({
+    id: "/terminal/",
+    path: "/terminal/",
+    getParentRoute: () => AuthenticatedRoute,
+  } as any);
+const AuthenticatedTerminalNewRoute =
+  AuthenticatedTerminalNewRouteImport.update({
+    id: "/terminal/new",
+    path: "/terminal/new",
+    getParentRoute: () => AuthenticatedRoute,
+  } as any);
 const AuthenticatedProjectsSlugIndexRoute =
   AuthenticatedProjectsSlugIndexRouteImport.update({
     id: "/projects/$slug/",
@@ -78,6 +93,12 @@ const AuthenticatedProjectsSlugEditRoute =
     path: "/projects/$slug/edit",
     getParentRoute: () => AuthenticatedRoute,
   } as any);
+const AuthenticatedTerminalIdEditRoute =
+  AuthenticatedTerminalIdEditRouteImport.update({
+    id: "/terminal/$id/edit",
+    path: "/terminal/$id/edit",
+    getParentRoute: () => AuthenticatedRoute,
+  } as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof AuthenticatedIndexRoute;
@@ -86,8 +107,11 @@ export interface FileRoutesByFullPath {
   "/gallery": typeof AuthenticatedGalleryRoute;
   "/skills": typeof AuthenticatedSkillsRoute;
   "/projects/new": typeof AuthenticatedProjectsNewRoute;
+  "/terminal/new": typeof AuthenticatedTerminalNewRoute;
   "/projects/": typeof AuthenticatedProjectsIndexRoute;
+  "/terminal/": typeof AuthenticatedTerminalIndexRoute;
   "/projects/$slug/edit": typeof AuthenticatedProjectsSlugEditRoute;
+  "/terminal/$id/edit": typeof AuthenticatedTerminalIdEditRoute;
   "/projects/$slug/": typeof AuthenticatedProjectsSlugIndexRoute;
 }
 export interface FileRoutesByTo {
@@ -97,8 +121,11 @@ export interface FileRoutesByTo {
   "/gallery": typeof AuthenticatedGalleryRoute;
   "/skills": typeof AuthenticatedSkillsRoute;
   "/projects/new": typeof AuthenticatedProjectsNewRoute;
+  "/terminal/new": typeof AuthenticatedTerminalNewRoute;
   "/projects": typeof AuthenticatedProjectsIndexRoute;
+  "/terminal": typeof AuthenticatedTerminalIndexRoute;
   "/projects/$slug/edit": typeof AuthenticatedProjectsSlugEditRoute;
+  "/terminal/$id/edit": typeof AuthenticatedTerminalIdEditRoute;
   "/projects/$slug": typeof AuthenticatedProjectsSlugIndexRoute;
 }
 export interface FileRoutesById {
@@ -111,8 +138,11 @@ export interface FileRoutesById {
   "/_authenticated/skills": typeof AuthenticatedSkillsRoute;
   "/_authenticated/": typeof AuthenticatedIndexRoute;
   "/_authenticated/projects/new": typeof AuthenticatedProjectsNewRoute;
+  "/_authenticated/terminal/new": typeof AuthenticatedTerminalNewRoute;
   "/_authenticated/projects/": typeof AuthenticatedProjectsIndexRoute;
+  "/_authenticated/terminal/": typeof AuthenticatedTerminalIndexRoute;
   "/_authenticated/projects/$slug/edit": typeof AuthenticatedProjectsSlugEditRoute;
+  "/_authenticated/terminal/$id/edit": typeof AuthenticatedTerminalIdEditRoute;
   "/_authenticated/projects/$slug/": typeof AuthenticatedProjectsSlugIndexRoute;
 }
 export interface FileRouteTypes {
@@ -124,8 +154,11 @@ export interface FileRouteTypes {
     | "/gallery"
     | "/skills"
     | "/projects/new"
+    | "/terminal/new"
     | "/projects/"
+    | "/terminal/"
     | "/projects/$slug/edit"
+    | "/terminal/$id/edit"
     | "/projects/$slug/";
   fileRoutesByTo: FileRoutesByTo;
   to:
@@ -135,8 +168,11 @@ export interface FileRouteTypes {
     | "/gallery"
     | "/skills"
     | "/projects/new"
+    | "/terminal/new"
     | "/projects"
+    | "/terminal"
     | "/projects/$slug/edit"
+    | "/terminal/$id/edit"
     | "/projects/$slug";
   id:
     | "__root__"
@@ -148,8 +184,11 @@ export interface FileRouteTypes {
     | "/_authenticated/skills"
     | "/_authenticated/"
     | "/_authenticated/projects/new"
+    | "/_authenticated/terminal/new"
     | "/_authenticated/projects/"
+    | "/_authenticated/terminal/"
     | "/_authenticated/projects/$slug/edit"
+    | "/_authenticated/terminal/$id/edit"
     | "/_authenticated/projects/$slug/";
   fileRoutesById: FileRoutesById;
 }
@@ -223,6 +262,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedProjectsNewRouteImport;
       parentRoute: typeof AuthenticatedRoute;
     };
+    "/_authenticated/terminal/": {
+      id: "/_authenticated/terminal/";
+      path: "/terminal";
+      fullPath: "/terminal/";
+      preLoaderRoute: typeof AuthenticatedTerminalIndexRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/_authenticated/terminal/new": {
+      id: "/_authenticated/terminal/new";
+      path: "/terminal/new";
+      fullPath: "/terminal/new";
+      preLoaderRoute: typeof AuthenticatedTerminalNewRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
     "/_authenticated/projects/$slug/": {
       id: "/_authenticated/projects/$slug/";
       path: "/projects/$slug";
@@ -235,6 +288,13 @@ declare module "@tanstack/react-router" {
       path: "/projects/$slug/edit";
       fullPath: "/projects/$slug/edit";
       preLoaderRoute: typeof AuthenticatedProjectsSlugEditRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/_authenticated/terminal/$id/edit": {
+      id: "/_authenticated/terminal/$id/edit";
+      path: "/terminal/$id/edit";
+      fullPath: "/terminal/$id/edit";
+      preLoaderRoute: typeof AuthenticatedTerminalIdEditRouteImport;
       parentRoute: typeof AuthenticatedRoute;
     };
   }
@@ -257,8 +317,11 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSkillsRoute: typeof AuthenticatedSkillsRoute;
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute;
   AuthenticatedProjectsNewRoute: typeof AuthenticatedProjectsNewRoute;
+  AuthenticatedTerminalNewRoute: typeof AuthenticatedTerminalNewRoute;
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute;
+  AuthenticatedTerminalIndexRoute: typeof AuthenticatedTerminalIndexRoute;
   AuthenticatedProjectsSlugEditRoute: typeof AuthenticatedProjectsSlugEditRoute;
+  AuthenticatedTerminalIdEditRoute: typeof AuthenticatedTerminalIdEditRoute;
   AuthenticatedProjectsSlugIndexRoute: typeof AuthenticatedProjectsSlugIndexRoute;
 }
 
@@ -267,8 +330,11 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSkillsRoute: AuthenticatedSkillsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedProjectsNewRoute: AuthenticatedProjectsNewRoute,
+  AuthenticatedTerminalNewRoute: AuthenticatedTerminalNewRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
+  AuthenticatedTerminalIndexRoute: AuthenticatedTerminalIndexRoute,
   AuthenticatedProjectsSlugEditRoute: AuthenticatedProjectsSlugEditRoute,
+  AuthenticatedTerminalIdEditRoute: AuthenticatedTerminalIdEditRoute,
   AuthenticatedProjectsSlugIndexRoute: AuthenticatedProjectsSlugIndexRoute,
 };
 

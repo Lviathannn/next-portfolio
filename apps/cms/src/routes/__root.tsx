@@ -10,6 +10,7 @@ import { Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { getProjectBySlugSync } from "@/features/projects/projects-store";
+import { getTerminalCommandByIdSync } from "@/features/terminal/terminal-store";
 
 export type RouterContext = {
   queryClient: QueryClient;
@@ -20,6 +21,8 @@ const ROUTE_TITLES: Record<string, string> = {
   "/projects": "Projects · Asrul CMS",
   "/projects/new": "Create Project · Asrul CMS",
   "/skills": "Skills · Asrul CMS",
+  "/terminal": "Terminal · Asrul CMS",
+  "/terminal/new": "Add Command · Asrul CMS",
   "/gallery": "Gallery · Asrul CMS",
   "/login": "Sign in · Asrul CMS",
   "/forgot-password": "Reset password · Asrul CMS",
@@ -57,6 +60,18 @@ function RootComponent() {
       document.title = project
         ? `${project.title} · Asrul CMS`
         : "Project Detail · Asrul CMS";
+      return;
+    }
+
+    if (pathname.startsWith("/terminal/")) {
+      const [id] = pathname
+        .slice("/terminal/".length)
+        .split("/")
+        .filter(Boolean);
+      const command = id ? getTerminalCommandByIdSync(id) : undefined;
+      document.title = command
+        ? `Edit $ ${command.command} · Asrul CMS`
+        : "Edit Command · Asrul CMS";
       return;
     }
 
