@@ -7,7 +7,7 @@ import { SignInForm } from "../components/SignInForm";
 type AuthView = "sign-in" | "forgot-password";
 
 export function AuthPage() {
-  const [view, setView] = useState<AuthView>("forgot-password");
+  const [view, setView] = useState<AuthView>("sign-in");
 
   return (
     <div className="bg-background text-foreground grid min-h-screen w-full grid-cols-1 lg:grid-cols-12">
@@ -24,11 +24,9 @@ export function AuthPage() {
         </div>
 
         <div className="mx-auto my-12 w-full max-w-95">
-          {view === "sign-in" && (
+          {view === "sign-in" ? (
             <SignInForm onSwitchToForgot={() => setView("forgot-password")} />
-          )}
-
-          {view === "forgot-password" && (
+          ) : (
             <ForgotPasswordForm onBackToSignIn={() => setView("sign-in")} />
           )}
         </div>
