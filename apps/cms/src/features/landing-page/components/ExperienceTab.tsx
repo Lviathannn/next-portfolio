@@ -1,0 +1,244 @@
+import { FieldArray, useFormikContext } from "formik";
+import { Plus, Trash2 } from "lucide-react";
+import {
+  FormFieldComboboxTags,
+  FormFieldInput,
+  FormFieldMultiSelect,
+  FormFieldSelect,
+} from "@/components/form";
+import { Button } from "@/components/ui/button";
+import {
+  EXPERIENCE_TYPE_OPTIONS,
+  SKILL_CATALOG_OPTIONS,
+  TECH_STACK_SUGGESTIONS,
+} from "@/constants/catalog";
+import type { LandingPageFormValues } from "../schemas";
+import { SectionRow } from "./SectionRow";
+
+type ExperienceTabProps = {
+  isEditing: boolean;
+};
+
+export function ExperienceTab({ isEditing }: ExperienceTabProps) {
+  const { values } = useFormikContext<LandingPageFormValues>();
+  const disabled = !isEditing;
+
+  return (
+    <div className="divide-y divide-white/[0.07]">
+      <FieldArray name="experience.items">
+        {({ push, remove }) => (
+          <SectionRow
+            title="Career timeline"
+            description="Companies, roles, tenure, numbered responsibilities, and tech stack."
+            meta={`${String(values.experience.items.length).padStart(2, "0")}`}
+            action={
+              isEditing && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    push({
+                      company: "",
+                      role: "",
+                      location: "",
+                      startDate: "",
+                      endDate: "Present",
+                      type: "Fulltime",
+                      jobdesks: [""],
+                      techStack: [],
+                    })
+                  }
+                >
+                  <Plus size={14} strokeWidth={1.75} />
+                  Add experience
+                </Button>
+              )
+            }
+          >
+            <div className="space-y-4">
+              {values.experience.items.map((exp, index) => (
+                <div
+                  key={index}
+                  className="space-y-5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-primary font-mono text-xs tabular-nums">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-foreground text-sm font-medium">
+                        {exp.company || "New experience"}
+                      </span>
+                      <span className="text-muted-foreground font-mono text-[11px]">
+                        · {exp.type}
+                      </span>
+                    </div>
+
+                    {isEditing && values.experience.items.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => remove(index)}
+                        className="text-muted-foreground hover:text-destructive h-7 px-2 text-xs"
+                      >
+                        <Trash2 size={13} strokeWidth={1.5} />
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <FormFieldInput
+                      name={`experience.items.${index}.company`}
+                      label="Company"
+                      placeholder="PT. Bank Sinarmas, Tbk."
+                      disabled={disabled}
+                    />
+                    <FormFieldInput
+                      name={`experience.items.${index}.role`}
+                      label="Role"
+                      placeholder="Frontend Engineer"
+                      disabled={disabled}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <FormFieldInput
+                      name={`experience.items.${index}.location`}
+                      label="Location"
+                      placeholder="South Tangerang, Indonesia"
+                      disabled={disabled}
+                    />
+                    <FormFieldSelect
+                      name={`experience.items.${index}.type`}
+                      label="Type"
+                      options={EXPERIENCE_TYPE_OPTIONS}
+                      disabled={disabled}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <FormFieldInput
+                      name={`experience.items.${index}.startDate`}
+                      label="Start Date"
+                      type="month"
+                      disabled={disabled}
+                    />
+                    <FormFieldInput
+                      name={`experience.items.${index}.endDate`}
+                      label="End Date"
+                      placeholder="Present or YYYY-MM"
+                      disabled={disabled}
+                    />
+                  </div>
+
+                  {/* Multiple numbered jobdesk strings */}
+                  <FieldArray name={`experience.items.${index}.jobdesks`}>
+                    {({ push: pushJobdesk, remove: removeJobdesk }) => (
+                      <div className="space-y-3 border-t border-white/[0.06] pt-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-foreground text-sm font-medium">
+                            Jobdesk
+                          </span>
+                          {isEditing && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => pushJobdesk("")}
+                              className="h-7 px-2 text-xs"
+                            >
+                              <Plus size={13} strokeWidth={1.75} />
+                              Add point
+                            </Button>
+                          )}
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {exp.jobdesks.map((_, jobIdx) => (
+                            <div
+                              key={jobIdx}
+                              className="flex items-start gap-2.5"
+                            >
+                              <span className="text-primary mt-2.5 w-5 shrink-0 font-mono text-xs tabular-nums">
+                                {jobIdx + 1}.
+                              </span>
+                              <FormFieldInput
+                                name={`experience.items.${index}.jobdesks.${jobIdx}`}
+                                placeholder="Describe a key responsibility or outcome"
+                                disabled={disabled}
+                                containerClassName="flex-1"
+                              />
+                              {isEditing && exp.jobdesks.length > 1 && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Remove jobdesk ${jobIdx + 1}`}
+                                  onClick={() => removeJobdesk(jobIdx)}
+                                  className="text-muted-foreground hover:text-destructive mt-0.5 size-9 shrink-0"
+                                >
+                                  <Trash2 size={14} strokeWidth={1.5} />
+                                </Button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </FieldArray>
+
+                  <FormFieldComboboxTags
+                    name={`experience.items.${index}.techStack`}
+                    label="Tech Stack"
+                    placeholder="Select or add technologies..."
+                    suggestions={TECH_STACK_SUGGESTIONS}
+                    disabled={disabled}
+                  />
+                </div>
+              ))}
+            </div>
+          </SectionRow>
+        )}
+      </FieldArray>
+
+      <SectionRow
+        title="Skills set"
+        description="Highlighted skills pulled from the Skills page catalog."
+        meta={`${String(values.experience.skillsSet.length).padStart(2, "0")}`}
+      >
+        <FormFieldMultiSelect
+          name="experience.skillsSet"
+          label="Skills"
+          placeholder="Select skills from Skills page..."
+          options={SKILL_CATALOG_OPTIONS}
+          disabled={disabled}
+        />
+      </SectionRow>
+
+      <SectionRow
+        title="Map location"
+        description="Latitude and longitude coordinates rendered by the interactive location card."
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormFieldInput
+            name="experience.location.latitude"
+            label="Latitude"
+            placeholder="-7.509568"
+            className="font-mono tabular-nums"
+            disabled={disabled}
+          />
+          <FormFieldInput
+            name="experience.location.longitude"
+            label="Longitude"
+            placeholder="108.582619"
+            className="font-mono tabular-nums"
+            disabled={disabled}
+          />
+        </div>
+      </SectionRow>
+    </div>
+  );
+}

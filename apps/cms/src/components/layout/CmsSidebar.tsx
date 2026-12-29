@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 import { cmsNavItems } from "./nav-items";
@@ -90,19 +90,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           })}
         </ul>
       </nav>
-
-      {/* Single live-site link anchored quietly at the bottom */}
-      <div className="shrink-0 p-3">
-        <a
-          href="https://www.asrul-portfolio.web.id"
-          target="_blank"
-          rel="noreferrer"
-          className="text-muted-foreground hover:text-foreground flex h-9 items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 font-mono text-xs transition-[background-color,border-color,color] duration-150 hover:border-white/15 hover:bg-white/[0.05]"
-        >
-          <span className="truncate">asrul-portfolio.web.id</span>
-          <ArrowUpRight size={14} strokeWidth={1.5} className="shrink-0" />
-        </a>
-      </div>
     </div>
   );
 }

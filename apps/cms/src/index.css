@@ -73,6 +73,19 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+
+  input:disabled,
+  textarea:disabled,
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input:disabled,
+  textarea:disabled {
+    user-select: none;
+    -webkit-user-select: none;
+    caret-color: transparent;
+  }
 }
 
 .cms-grid-surface {

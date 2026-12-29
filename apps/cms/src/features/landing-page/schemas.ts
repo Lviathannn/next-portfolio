@@ -1,0 +1,143 @@
+import { z } from "zod";
+import type { ButtonVariantValue } from "@/constants/button-variants";
+import type { ExperienceEmploymentType } from "@/constants/catalog";
+import type { LucideIconKey } from "@/constants/icons";
+
+const buttonVariantValues: [ButtonVariantValue, ...ButtonVariantValue[]] = [
+  "default",
+  "secondary",
+  "outline",
+  "ghost",
+  "destructive",
+];
+
+const employmentTypeValues: [
+  ExperienceEmploymentType,
+  ...ExperienceEmploymentType[],
+] = ["Fulltime", "Intern", "Part Time"];
+
+const iconKeySchema = z
+  .string()
+  .min(1, "Select an icon") as z.ZodType<LucideIconKey>;
+
+const heroButtonSchema = z.object({
+  variant: z.enum(buttonVariantValues),
+  text: z.string().trim().min(1, "Button text is required"),
+  icon: iconKeySchema,
+  url: z.string().trim().optional(),
+});
+
+const socialItemSchema = z.object({
+  icon: iconKeySchema,
+  url: z.string().trim().min(1, "URL is required"),
+  alt: z.string().trim().min(1, "Alt label is required"),
+});
+
+const experienceItemSchema = z.object({
+  company: z.string().trim().min(1, "Company name is required"),
+  role: z.string().trim().min(1, "Role is required"),
+  location: z.string().trim().min(1, "Location is required"),
+  startDate: z.string().trim().min(1, "Start date is required"),
+  endDate: z.string().trim().min(1, "End date is required"),
+  type: z.enum(employmentTypeValues),
+  jobdesks: z
+    .array(z.string().trim().min(1, "Jobdesk item cannot be empty"))
+    .min(1, "Add at least one jobdesk item"),
+  techStack: z.array(z.string().trim().min(1)),
+});
+
+const contactInfoItemSchema = z.object({
+  icon: iconKeySchema,
+  title: z.string().trim().min(1, "Title is required"),
+  url: z.string().trim().min(1, "URL is required"),
+});
+
+const footerNavItemSchema = z.object({
+  href: z.string().trim().min(1, "Href is required"),
+  icon: iconKeySchema,
+  text: z.string().trim().min(1, "Text is required"),
+});
+
+const footerSocialItemSchema = z.object({
+  title: z.string().trim().min(1, "Title is required"),
+  url: z.string().trim().min(1, "URL is required"),
+  icon: iconKeySchema,
+});
+
+export const landingPageSchema = z.object({
+  hero: z.object({
+    title: z.string().trim().min(1, "Hero title is required"),
+    subtitle: z.string().trim().min(1, "Hero subtitle is required"),
+    description: z.string().trim().min(1, "Hero description is required"),
+    stackList: z.array(z.string().trim().min(1)),
+    buttons: z.array(heroButtonSchema).min(1, "Add at least one button"),
+  }),
+  about: z.object({
+    section: z.string().trim().min(1, "Section label is required"),
+    title: z.string().trim().min(1, "About title is required"),
+    description: z.string().trim().min(1, "About description is required"),
+    cv: z.string().trim().min(1, "CV file or URL is required"),
+    button: z.object({
+      text: z.string().trim().min(1, "Button text is required"),
+      icon: iconKeySchema,
+      variant: z.enum(buttonVariantValues),
+    }),
+    socials: z.array(socialItemSchema),
+    image: z.string().trim().min(1, "Profile image URL is required"),
+  }),
+  experience: z.object({
+    items: z.array(experienceItemSchema).min(1, "Add at least one experience"),
+    skillsSet: z.array(z.string()),
+    location: z.object({
+      latitude: z
+        .string()
+        .trim()
+        .min(1, "Latitude is required")
+        .refine((val) => !Number.isNaN(Number(val)), "Enter a valid number"),
+      longitude: z
+        .string()
+        .trim()
+        .min(1, "Longitude is required")
+        .refine((val) => !Number.isNaN(Number(val)), "Enter a valid number"),
+    }),
+  }),
+  featuredProject: z.object({
+    title: z.string().trim().min(1, "Section title is required"),
+    projectSlugs: z
+      .array(z.string())
+      .min(1, "Select at least one featured project"),
+  }),
+  contact: z.object({
+    location: z.string().trim().min(1, "Location is required"),
+    title: z.string().trim().min(1, "Contact title is required"),
+    description: z.string().trim().min(1, "Contact description is required"),
+    information: z.array(contactInfoItemSchema),
+    button1: z.object({
+      text: z.string().trim().min(1, "Button text is required"),
+      variant: z.enum(buttonVariantValues),
+      icon: iconKeySchema,
+      url: z.string().trim().min(1, "URL is required"),
+    }),
+    button2: z.object({
+      text: z.string().trim().min(1, "Button text is required"),
+      variant: z.enum(buttonVariantValues),
+      icon: iconKeySchema,
+      email: z
+        .string()
+        .trim()
+        .min(1, "Email is required")
+        .email("Enter a valid email address"),
+    }),
+  }),
+  footer: z.object({
+    title: z.string().trim().min(1, "Footer title is required"),
+    subtitle: z.string().trim().min(1, "Footer subtitle is required"),
+    navigations: z.array(footerNavItemSchema),
+    socials: z.array(footerSocialItemSchema),
+    information: z.array(
+      z.string().trim().min(1, "Information item cannot be empty"),
+    ),
+  }),
+});
+
+export type LandingPageFormValues = z.infer<typeof landingPageSchema>;

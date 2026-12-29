@@ -6,7 +6,7 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { Loader2, LogOut, PanelLeft } from "lucide-react";
+import { ExternalLink, Loader2, LogOut, PanelLeft } from "lucide-react";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -121,60 +121,84 @@ export function CmsNavbar({ user, onOpenMobileSidebar }: CmsNavbarProps) {
           </Breadcrumb>
         </div>
 
-        {/* Right: single quiet account avatar popover */}
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              aria-label="Account menu"
-              className="focus-visible:ring-primary cursor-pointer rounded-full ring-2 ring-transparent transition-[box-shadow,transform] duration-150 hover:ring-white/15 focus-visible:outline-none active:scale-[0.97]"
-            >
-              <Avatar className="size-8">
-                {user.image && (
-                  <AvatarImage src={user.image} alt={user.name || user.email} />
-                )}
-                <AvatarFallback>{initials}</AvatarFallback>
-              </Avatar>
-            </button>
-          </PopoverTrigger>
+        {/* Right: Visit Site link + account avatar popover */}
+        <div className="flex items-center gap-3">
+          <a
+            href="https://www.asrul-portfolio.web.id"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-foreground focus-visible:ring-ring inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.09] bg-white/[0.025] px-3 text-xs font-medium text-slate-300 transition-[background-color,border-color,color] duration-150 hover:border-white/20 hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <ExternalLink size={14} strokeWidth={1.5} className="shrink-0" />
+            <span>Visit Site</span>
+          </a>
 
-          <PopoverContent align="end" sideOffset={10} className="w-60 p-1.5">
-            <div className="flex items-center gap-3 px-2.5 py-2">
-              <Avatar className="size-9">
-                {user.image && (
-                  <AvatarImage src={user.image} alt={user.name || user.email} />
-                )}
-                <AvatarFallback>{initials}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="text-foreground truncate text-sm font-medium">
-                  {user.name}
-                </p>
-                <p className="text-muted-foreground truncate font-mono text-xs">
-                  {user.email}
-                </p>
+          <span className="h-4 w-px bg-white/[0.09]" aria-hidden="true" />
+
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label="Account menu"
+                className="focus-visible:ring-primary cursor-pointer rounded-full ring-2 ring-transparent transition-[box-shadow,transform] duration-150 hover:ring-white/15 focus-visible:outline-none active:scale-[0.97]"
+              >
+                <Avatar className="size-8">
+                  {user.image && (
+                    <AvatarImage
+                      src={user.image}
+                      alt={user.name || user.email}
+                    />
+                  )}
+                  <AvatarFallback>{initials}</AvatarFallback>
+                </Avatar>
+              </button>
+            </PopoverTrigger>
+
+            <PopoverContent align="end" sideOffset={10} className="w-60 p-1.5">
+              <div className="flex items-center gap-3 px-2.5 py-2">
+                <Avatar className="size-9">
+                  {user.image && (
+                    <AvatarImage
+                      src={user.image}
+                      alt={user.name || user.email}
+                    />
+                  )}
+                  <AvatarFallback>{initials}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="text-foreground truncate text-sm font-medium">
+                    {user.name}
+                  </p>
+                  <p className="text-muted-foreground truncate font-mono text-xs">
+                    {user.email}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="bg-border my-1.5 h-px" />
+              <div className="bg-border my-1.5 h-px" />
 
-            <button
-              type="button"
-              disabled={signOutMutation.isPending}
-              onClick={() => signOutMutation.mutate()}
-              className="hover:bg-destructive/15 hover:text-destructive focus-visible:bg-destructive/15 focus-visible:text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-300 transition-[background-color,color] duration-150 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-            >
-              {signOutMutation.isPending ? (
-                <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
-              ) : (
-                <LogOut size={16} strokeWidth={1.5} />
-              )}
-              <span>
-                {signOutMutation.isPending ? "Signing out..." : "Sign out"}
-              </span>
-            </button>
-          </PopoverContent>
-        </Popover>
+              <button
+                type="button"
+                disabled={signOutMutation.isPending}
+                onClick={() => signOutMutation.mutate()}
+                className="hover:bg-destructive/15 hover:text-destructive focus-visible:bg-destructive/15 focus-visible:text-destructive flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-300 transition-[background-color,color] duration-150 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+              >
+                {signOutMutation.isPending ? (
+                  <Loader2
+                    size={16}
+                    strokeWidth={1.5}
+                    className="animate-spin"
+                  />
+                ) : (
+                  <LogOut size={16} strokeWidth={1.5} />
+                )}
+                <span>
+                  {signOutMutation.isPending ? "Signing out..." : "Sign out"}
+                </span>
+              </button>
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
     </header>
   );

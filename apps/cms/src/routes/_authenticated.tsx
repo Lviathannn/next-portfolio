@@ -36,7 +36,7 @@ function AuthenticatedLayout() {
 
       {/* Inset workspace canvas on desktop, full-bleed on mobile */}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:p-2 lg:pl-0">
-        <div className="flex min-h-full flex-1 flex-col bg-[#11131a] lg:rounded-2xl lg:border lg:border-white/[0.08]">
+        <div className="flex min-h-full flex-1 flex-col bg-[#11131a] lg:rounded-2xl lg:border lg:border-white/8">
           <CmsNavbar
             user={session.user}
             onOpenMobileSidebar={() => setMobileSidebarOpen(true)}

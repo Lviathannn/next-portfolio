@@ -2,12 +2,28 @@ export {
   FormFieldCheckbox,
   type FormFieldCheckboxProps,
 } from "./form-field-checkbox";
+export {
+  FormFieldComboboxTags,
+  type FormFieldComboboxTagsProps,
+} from "./form-field-combobox-tags";
+export {
+  FormFieldIconSelect,
+  type FormFieldIconSelectProps,
+} from "./form-field-icon-select";
 export { FormFieldInput, type FormFieldInputProps } from "./form-field-input";
+export {
+  FormFieldMultiSelect,
+  type FormFieldMultiSelectProps,
+} from "./form-field-multi-select";
 export { FormFieldOtp, type FormFieldOtpProps } from "./form-field-otp";
 export {
   FormFieldPassword,
   type FormFieldPasswordProps,
 } from "./form-field-password";
+export {
+  FormFieldSelect,
+  type FormFieldSelectProps,
+} from "./form-field-select";
 export {
   FormFieldTextarea,
   type FormFieldTextareaProps,

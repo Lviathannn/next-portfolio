@@ -1,0 +1,131 @@
+import { useFormikContext } from "formik";
+import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { FormFieldInput, FormFieldMultiSelect } from "@/components/form";
+import { PROJECT_CATALOG_OPTIONS } from "@/constants/catalog";
+import type { LandingPageFormValues } from "../schemas";
+import { SectionRow } from "./SectionRow";
+
+type FeaturedProjectTabProps = {
+  isEditing: boolean;
+};
+
+export function FeaturedProjectTab({ isEditing }: FeaturedProjectTabProps) {
+  const { values, setFieldValue } = useFormikContext<LandingPageFormValues>();
+  const disabled = !isEditing;
+
+  const slugs = values.featuredProject.projectSlugs;
+  const selectedProjects = slugs
+    .map((slug) => PROJECT_CATALOG_OPTIONS.find((opt) => opt.value === slug))
+    .filter((opt): opt is (typeof PROJECT_CATALOG_OPTIONS)[number] =>
+      Boolean(opt),
+    );
+
+  const moveItem = (fromIndex: number, toIndex: number) => {
+    if (toIndex < 0 || toIndex >= slugs.length) return;
+    const next = [...slugs];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    void setFieldValue("featuredProject.projectSlugs", next);
+  };
+
+  const removeItem = (slug: string) => {
+    void setFieldValue(
+      "featuredProject.projectSlugs",
+      slugs.filter((item) => item !== slug),
+    );
+  };
+
+  return (
+    <div className="divide-y divide-white/[0.07]">
+      <SectionRow
+        title="Section heading"
+        description="Heading rendered above the stacked featured projects showcase."
+      >
+        <FormFieldInput
+          name="featuredProject.title"
+          label="Title"
+          placeholder="Projects"
+          disabled={disabled}
+        />
+      </SectionRow>
+
+      <SectionRow
+        title="Selected projects"
+        description="Pick entries from the Projects page and control their stacked card order."
+        meta={`${String(selectedProjects.length).padStart(2, "0")}`}
+      >
+        <FormFieldMultiSelect
+          name="featuredProject.projectSlugs"
+          label="Featured Project"
+          placeholder="Select projects from Projects page..."
+          options={PROJECT_CATALOG_OPTIONS}
+          disabled={disabled}
+        />
+
+        {selectedProjects.length > 0 && (
+          <ol className="divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02]">
+            {selectedProjects.map((project, idx) => (
+              <li
+                key={project.value}
+                className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="text-primary font-mono text-xs tabular-nums">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-foreground truncate font-medium">
+                      {project.label}
+                    </p>
+                    <p className="text-muted-foreground truncate font-mono text-[11px]">
+                      /projects/{project.value}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  {project.meta && !isEditing && (
+                    <span className="text-muted-foreground hidden font-mono text-[11px] sm:inline">
+                      {project.meta}
+                    </span>
+                  )}
+
+                  {isEditing && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={`Move ${project.label} up`}
+                        disabled={idx === 0}
+                        onClick={() => moveItem(idx, idx - 1)}
+                        className="text-muted-foreground hover:text-foreground flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        <ArrowUp size={13} strokeWidth={1.5} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Move ${project.label} down`}
+                        disabled={idx === selectedProjects.length - 1}
+                        onClick={() => moveItem(idx, idx + 1)}
+                        className="text-muted-foreground hover:text-foreground flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        <ArrowDown size={13} strokeWidth={1.5} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${project.label}`}
+                        onClick={() => removeItem(project.value)}
+                        className="text-muted-foreground hover:bg-destructive/15 hover:text-destructive flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors"
+                      >
+                        <X size={13} strokeWidth={1.5} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </SectionRow>
+    </div>
+  );
+}

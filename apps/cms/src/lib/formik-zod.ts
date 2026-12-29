@@ -1,9 +1,9 @@
-import type { FormikErrors } from "formik";
+import { getIn, setIn, type FormikErrors } from "formik";
 import type { ZodType } from "zod";
 
 /**
- * Converts a Zod schema into a Formik `validate` function.
- * Usage: `<Formik validate={validateWithZod(schema)} ... />`
+ * Converts a Zod schema into a Formik `validate` function supporting both flat
+ * and nested object/array field paths.
  */
 export function validateWithZod<TValues extends Record<string, unknown>>(
   schema: ZodType<TValues>,
@@ -14,11 +14,11 @@ export function validateWithZod<TValues extends Record<string, unknown>>(
       return {};
     }
 
-    const errors: Record<string, string> = {};
+    let errors: Record<string, unknown> = {};
     for (const issue of result.error.issues) {
       const path = issue.path.join(".");
-      if (path && !errors[path]) {
-        errors[path] = issue.message;
+      if (path && getIn(errors, path) === undefined) {
+        errors = setIn(errors, path, issue.message);
       }
     }
 
