@@ -14,6 +14,7 @@ import { signInSchema, type SignInValues } from "../schemas";
 
 type SignInFormProps = {
   onSwitchToForgot: () => void;
+  onSignedIn?: () => void | Promise<void>;
 };
 
 const initialValues: SignInValues = {
@@ -22,7 +23,7 @@ const initialValues: SignInValues = {
   rememberMe: true,
 };
 
-export function SignInForm({ onSwitchToForgot }: SignInFormProps) {
+export function SignInForm({ onSwitchToForgot, onSignedIn }: SignInFormProps) {
   const signInMutation = useMutation({
     mutationFn: async (values: SignInValues) => {
       const { data, error } = await authClient.signIn.email({
@@ -43,13 +44,14 @@ export function SignInForm({ onSwitchToForgot }: SignInFormProps) {
       });
       return { toastId };
     },
-    onSuccess: (data, _values, context) => {
+    onSuccess: async (data, _values, context) => {
       toast.success("Signed in", {
         id: context?.toastId,
         description: data?.user?.email
           ? `Authenticated as ${data.user.email}`
           : "Opening CMS workspace",
       });
+      await onSignedIn?.();
     },
     onError: (error, _values, context) => {
       toast.error("Sign in failed", {
