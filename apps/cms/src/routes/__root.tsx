@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   Link,
   Outlet,
   createRootRouteWithContext,
+  useRouterState,
 } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -12,6 +14,15 @@ export type RouterContext = {
   queryClient: QueryClient;
 };
 
+const ROUTE_TITLES: Record<string, string> = {
+  "/": "Landing Page · Asrul CMS",
+  "/projects": "Projects · Asrul CMS",
+  "/skills": "Skills · Asrul CMS",
+  "/gallery": "Gallery · Asrul CMS",
+  "/login": "Sign in · Asrul CMS",
+  "/forgot-password": "Reset password · Asrul CMS",
+};
+
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
   pendingComponent: PendingComponent,
@@ -19,6 +30,14 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootComponent() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  useEffect(() => {
+    document.title = ROUTE_TITLES[pathname] ?? "Asrul CMS";
+  }, [pathname]);
+
   return <Outlet />;
 }
 
