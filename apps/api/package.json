@@ -7,6 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsup",
     "start": "node dist/index.js",
+    "seed:admin": "tsx src/scripts/seed-admin.ts",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
@@ -17,6 +18,7 @@
     "better-auth": "^1.2.12",
     "dotenv": "^16.5.0",
     "hono": "^4.7.11",
+    "resend": "^4.5.1",
     "zod": "^3.25.0"
   },
   "devDependencies": {

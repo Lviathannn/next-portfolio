@@ -1,7 +1,11 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { emailOTP } from "better-auth/plugins/email-otp";
 import { db, schema } from "@portfolio/db";
 import { env } from "../env";
+import { sendPasswordResetOtpEmail } from "./mail";
+
+const OTP_EXPIRES_IN_SECONDS = 5 * 60;
 
 const trustedOrigins = env.CORS_ORIGIN.split(",")
   .map((origin) => origin.trim())
@@ -16,6 +20,7 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    disableSignUp: true,
   },
   session: {
     cookieCache: {
@@ -24,6 +29,24 @@ export const auth = betterAuth({
     },
   },
   trustedOrigins,
+  plugins: [
+    emailOTP({
+      otpLength: 6,
+      expiresIn: OTP_EXPIRES_IN_SECONDS,
+      allowedAttempts: 5,
+      disableSignUp: true,
+      storeOTP: "hashed",
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type === "forget-password") {
+          await sendPasswordResetOtpEmail({
+            to: email,
+            otp,
+            expiresInMinutes: Math.round(OTP_EXPIRES_IN_SECONDS / 60),
+          });
+        }
+      },
+    }),
+  ],
 });
 
 export type AuthInstance = typeof auth;

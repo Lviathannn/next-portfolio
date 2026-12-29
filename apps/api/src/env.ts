@@ -15,6 +15,14 @@ const envSchema = z.object({
     .default("replace-with-openssl-rand-base64-32"),
   BETTER_AUTH_URL: z.string().url().default("http://localhost:4000"),
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
+  RESEND_API_KEY: z.string().optional(),
+  RESEND_FROM_EMAIL: z
+    .string()
+    .min(1)
+    .default("Asrul CMS <onboarding@resend.dev>"),
+  ADMIN_NAME: z.string().optional(),
+  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_PASSWORD: z.string().min(8).optional(),
 });
 
 export const env = envSchema.parse(process.env);
