@@ -30,7 +30,12 @@ export const defaultLandingPageValues: LandingPageFormValues = {
     ],
   },
   about: {
-    section: "About Me",
+    sectionHeader: {
+      eyebrow: "Profile",
+      title: "About Me",
+      description: "Background, engineering focus, and downloadable resume",
+      meta: "Frontend Engineer",
+    },
     title: "Muhammad Asrul Rifa Anwar",
     description:
       "I am a Frontend Engineer specializing in Next.js and TypeScript, with a strong foundation in JavaScript and modern web architecture. Skilled in designing and developing websites tailored to client requirements, focused on performance, scalability, and user experience.",
@@ -60,6 +65,15 @@ export const defaultLandingPageValues: LandingPageFormValues = {
     image: "/me.jpeg",
   },
   experience: {
+    sectionHeader: {
+      eyebrow: "Background",
+      title: "Experience & Education",
+      description:
+        "Production frontend roles paired with formal informatics studies",
+      meta: "2024 — Present",
+    },
+    experienceTabMeta: "2024 — Present",
+    educationTabMeta: "2021 — 2025",
     items: [
       {
         company: "PT. Bank Sinarmas, Tbk.",
@@ -90,6 +104,26 @@ export const defaultLandingPageValues: LandingPageFormValues = {
         techStack: ["React.js", "Next.js", "TypeScript", "Tailwind CSS"],
       },
     ],
+    educations: [
+      {
+        institution: "Alterra Academy",
+        program: "Frontend Engineering With React",
+        period: "2024",
+        type: "Bootcamp",
+        summary:
+          "Intensive frontend engineering bootcamp focused on component architecture, modern React patterns, Next.js, and production TypeScript workflows.",
+        skills: ["HTML", "JavaScript", "React.js", "Next.js", "TypeScript"],
+      },
+      {
+        institution: "STMIK Mardira Indonesia",
+        program: "Teknik Informatika",
+        period: "2021 — 2025",
+        type: "University",
+        summary:
+          "Undergraduate informatics studies covering algorithms, data structures, software engineering principles, and full-stack web fundamentals.",
+        skills: ["HTML", "JavaScript", "PHP", "C++", "Python"],
+      },
+    ],
     skillsSet: [
       "typescript",
       "react",
@@ -104,7 +138,14 @@ export const defaultLandingPageValues: LandingPageFormValues = {
     },
   },
   featuredProject: {
-    title: "Projects",
+    sectionHeader: {
+      eyebrow: "Selected work",
+      title: "Featured Projects",
+      description: "Highlighted web applications and technical case studies",
+      meta: "",
+    },
+    actionLabel: "All projects",
+    actionHref: "/projects",
     projectSlugs: [
       "my-portfolio",
       "sabreena-construction",

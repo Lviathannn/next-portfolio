@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { FormFieldInput, FormFieldMultiSelect } from "@/components/form";
 import { PROJECT_CATALOG_OPTIONS } from "@/constants/catalog";
 import type { LandingPageFormValues } from "../schemas";
+import { SectionHeaderFields } from "./SectionHeaderFields";
 import { SectionRow } from "./SectionRow";
 
 type FeaturedProjectTabProps = {
@@ -38,15 +39,33 @@ export function FeaturedProjectTab({ isEditing }: FeaturedProjectTabProps) {
   return (
     <div className="divide-y divide-white/[0.07]">
       <SectionRow
-        title="Section heading"
-        description="Heading rendered above the stacked featured projects showcase."
+        title="Section header"
+        description="Eyebrow, heading, subtitle, and right-aligned link shown above the stacked project cards."
       >
-        <FormFieldInput
-          name="featuredProject.title"
-          label="Title"
-          placeholder="Projects"
+        <SectionHeaderFields
+          prefix="featuredProject.sectionHeader"
           disabled={disabled}
+          showMeta={false}
+          eyebrowPlaceholder="Selected work"
+          titlePlaceholder="Featured Projects"
+          descriptionPlaceholder="Highlighted web applications and technical case studies"
         />
+
+        <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
+          <FormFieldInput
+            name="featuredProject.actionLabel"
+            label="Action link label"
+            placeholder="All projects"
+            disabled={disabled}
+          />
+          <FormFieldInput
+            name="featuredProject.actionHref"
+            label="Action link href"
+            placeholder="/projects"
+            className="font-mono"
+            disabled={disabled}
+          />
+        </div>
       </SectionRow>
 
       <SectionRow

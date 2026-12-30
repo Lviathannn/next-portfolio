@@ -12,6 +12,14 @@ export const EXPERIENCE_TYPE_OPTIONS: SelectOption[] = [
   { value: "Part Time", label: "Part Time" },
 ];
 
+export type EducationProgramType = "University" | "Bootcamp" | "Certification";
+
+export const EDUCATION_TYPE_OPTIONS: SelectOption[] = [
+  { value: "University", label: "University" },
+  { value: "Bootcamp", label: "Bootcamp" },
+  { value: "Certification", label: "Certification" },
+];
+
 /**
  * Shared Skills options (later hydrated from Skills API / Skills page).
  */
@@ -70,6 +78,8 @@ export const PROJECT_CATALOG_OPTIONS: SelectOption[] = [
 ];
 
 export const TECH_STACK_SUGGESTIONS: string[] = [
+  "HTML",
+  "JavaScript",
   "Next.js",
   "React.js",
   "TypeScript",
@@ -86,4 +96,7 @@ export const TECH_STACK_SUGGESTIONS: string[] = [
   "Vite",
   "Shadcn UI",
   "Motion",
+  "PHP",
+  "C++",
+  "Python",
 ];

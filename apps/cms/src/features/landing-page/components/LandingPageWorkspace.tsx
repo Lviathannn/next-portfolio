@@ -24,7 +24,7 @@ type LandingTabKey =
 const LANDING_TABS: { key: LandingTabKey; label: string }[] = [
   { key: "hero", label: "Hero" },
   { key: "about", label: "About Me" },
-  { key: "experience", label: "Experience" },
+  { key: "experience", label: "Experience & Education" },
   { key: "featuredProject", label: "Featured Project" },
   { key: "contact", label: "Contact" },
   { key: "footer", label: "Footer" },
@@ -40,6 +40,10 @@ function mergeWithDefaults(
     about: {
       ...defaultLandingPageValues.about,
       ...saved.about,
+      sectionHeader: {
+        ...defaultLandingPageValues.about.sectionHeader,
+        ...saved.about?.sectionHeader,
+      },
       button: {
         ...defaultLandingPageValues.about.button,
         ...saved.about?.button,
@@ -48,6 +52,18 @@ function mergeWithDefaults(
     experience: {
       ...defaultLandingPageValues.experience,
       ...saved.experience,
+      sectionHeader: {
+        ...defaultLandingPageValues.experience.sectionHeader,
+        ...saved.experience?.sectionHeader,
+      },
+      items:
+        saved.experience?.items && saved.experience.items.length > 0
+          ? saved.experience.items
+          : defaultLandingPageValues.experience.items,
+      educations:
+        saved.experience?.educations && saved.experience.educations.length > 0
+          ? saved.experience.educations
+          : defaultLandingPageValues.experience.educations,
       location: {
         ...defaultLandingPageValues.experience.location,
         ...saved.experience?.location,
@@ -56,6 +72,10 @@ function mergeWithDefaults(
     featuredProject: {
       ...defaultLandingPageValues.featuredProject,
       ...saved.featuredProject,
+      sectionHeader: {
+        ...defaultLandingPageValues.featuredProject.sectionHeader,
+        ...saved.featuredProject?.sectionHeader,
+      },
     },
     contact: {
       ...defaultLandingPageValues.contact,
@@ -173,7 +193,9 @@ export function LandingPageWorkspace() {
         };
 
         const tabCounts: Partial<Record<LandingTabKey, number>> = {
-          experience: values.experience.items.length,
+          experience:
+            values.experience.items.length +
+            values.experience.educations.length,
           featuredProject: values.featuredProject.projectSlugs.length,
         };
 
@@ -182,7 +204,7 @@ export function LandingPageWorkspace() {
             <PageHeader
               icon={LayoutTemplate}
               title="Landing Page"
-              subtitle="Manage hero copy, about profile, experience timeline, featured projects, and contact details."
+              subtitle="Manage hero copy, about profile, experience and education timelines, featured projects, and contact details."
               actions={
                 isEditing ? (
                   <div className="flex items-center gap-2.5">

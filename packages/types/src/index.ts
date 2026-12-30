@@ -1,8 +1,4 @@
-export type {
-  FeaturedProject,
-  ProjectArticle,
-  ProjectType,
-} from "./project";
+export type { FeaturedProject, ProjectArticle, ProjectType } from "./project";
 export type {
   SkillCardProps,
   SkillCategory,
@@ -10,4 +6,5 @@ export type {
   SkillItem,
   SkillType,
 } from "./skill";
+export type { EducationItem } from "./education";
 export type { ExperienceItem } from "./experience";

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { BUTTON_VARIANT_OPTIONS } from "@/constants/button-variants";
 import type { LandingPageFormValues } from "../schemas";
 import { ButtonPreviewStage } from "./ButtonPreviewStage";
+import { SectionHeaderFields } from "./SectionHeaderFields";
 import { SectionRow } from "./SectionRow";
 
 type AboutTabProps = {
@@ -24,27 +25,32 @@ export function AboutTab({ isEditing }: AboutTabProps) {
   return (
     <div className="divide-y divide-white/[0.07]">
       <SectionRow
-        title="Profile & bio"
-        description="Section heading, full name, and biographical summary."
+        title="Section header"
+        description="Eyebrow, heading, subtitle, and role meta shown at the top of the About section."
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormFieldInput
-            name="about.section"
-            label="Section"
-            placeholder="About Me"
-            disabled={disabled}
-          />
-          <FormFieldInput
-            name="about.title"
-            label="Title"
-            placeholder="Muhammad Asrul Rifa Anwar"
-            disabled={disabled}
-          />
-        </div>
+        <SectionHeaderFields
+          prefix="about.sectionHeader"
+          disabled={disabled}
+          eyebrowPlaceholder="Profile"
+          titlePlaceholder="About Me"
+          metaPlaceholder="Frontend Engineer"
+        />
+      </SectionRow>
+
+      <SectionRow
+        title="Profile & bio"
+        description="Full name headline and biographical summary displayed next to your portrait."
+      >
+        <FormFieldInput
+          name="about.title"
+          label="Full name"
+          placeholder="Muhammad Asrul Rifa Anwar"
+          disabled={disabled}
+        />
 
         <FormFieldTextarea
           name="about.description"
-          label="Description"
+          label="Bio"
           placeholder="Write your biography..."
           rows={4}
           disabled={disabled}

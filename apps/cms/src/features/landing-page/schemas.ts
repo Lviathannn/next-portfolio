@@ -1,6 +1,9 @@
 import { z } from "zod";
 import type { ButtonVariantValue } from "@/constants/button-variants";
-import type { ExperienceEmploymentType } from "@/constants/catalog";
+import type {
+  EducationProgramType,
+  ExperienceEmploymentType,
+} from "@/constants/catalog";
 import type { LucideIconKey } from "@/constants/icons";
 
 const buttonVariantValues: [ButtonVariantValue, ...ButtonVariantValue[]] = [
@@ -15,6 +18,12 @@ const employmentTypeValues: [
   ExperienceEmploymentType,
   ...ExperienceEmploymentType[],
 ] = ["Fulltime", "Intern", "Part Time"];
+
+const educationTypeValues: [EducationProgramType, ...EducationProgramType[]] = [
+  "University",
+  "Bootcamp",
+  "Certification",
+];
 
 const MAX_MEDIA_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -72,6 +81,13 @@ const iconKeySchema = z
   .string()
   .min(1, "Select an icon") as z.ZodType<LucideIconKey>;
 
+const sectionHeaderSchema = z.object({
+  eyebrow: z.string().trim().min(1, "Eyebrow label is required"),
+  title: z.string().trim().min(1, "Section title is required"),
+  description: z.string().trim().min(1, "Section description is required"),
+  meta: z.string().trim(),
+});
+
 const heroButtonSchema = z.object({
   variant: z.enum(buttonVariantValues),
   text: z.string().trim().min(1, "Button text is required"),
@@ -96,6 +112,15 @@ const experienceItemSchema = z.object({
     .array(z.string().trim().min(1, "Jobdesk item cannot be empty"))
     .min(1, "Add at least one jobdesk item"),
   techStack: z.array(z.string().trim().min(1)),
+});
+
+const educationItemSchema = z.object({
+  institution: z.string().trim().min(1, "Institution name is required"),
+  program: z.string().trim().min(1, "Program or major is required"),
+  period: z.string().trim().min(1, "Period is required"),
+  type: z.enum(educationTypeValues),
+  summary: z.string().trim().min(1, "Summary is required"),
+  skills: z.array(z.string().trim().min(1)),
 });
 
 const contactInfoItemSchema = z.object({
@@ -125,8 +150,8 @@ export const landingPageSchema = z.object({
     buttons: z.array(heroButtonSchema).min(1, "Add at least one button"),
   }),
   about: z.object({
-    section: z.string().trim().min(1, "Section label is required"),
-    title: z.string().trim().min(1, "About title is required"),
+    sectionHeader: sectionHeaderSchema,
+    title: z.string().trim().min(1, "Profile name is required"),
     description: z.string().trim().min(1, "About description is required"),
     cv: mediaFieldSchema({
       requiredMessage: "CV file is required",
@@ -146,7 +171,16 @@ export const landingPageSchema = z.object({
     }),
   }),
   experience: z.object({
+    sectionHeader: sectionHeaderSchema,
+    experienceTabMeta: z
+      .string()
+      .trim()
+      .min(1, "Experience period is required"),
+    educationTabMeta: z.string().trim().min(1, "Education period is required"),
     items: z.array(experienceItemSchema).min(1, "Add at least one experience"),
+    educations: z
+      .array(educationItemSchema)
+      .min(1, "Add at least one education"),
     skillsSet: z.array(z.string()),
     location: z.object({
       latitude: z
@@ -162,7 +196,9 @@ export const landingPageSchema = z.object({
     }),
   }),
   featuredProject: z.object({
-    title: z.string().trim().min(1, "Section title is required"),
+    sectionHeader: sectionHeaderSchema,
+    actionLabel: z.string().trim().min(1, "Action link label is required"),
+    actionHref: z.string().trim().min(1, "Action link URL is required"),
     projectSlugs: z
       .array(z.string())
       .min(1, "Select at least one featured project"),

@@ -5,14 +5,17 @@ import {
   FormFieldInput,
   FormFieldMultiSelect,
   FormFieldSelect,
+  FormFieldTextarea,
 } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import {
+  EDUCATION_TYPE_OPTIONS,
   EXPERIENCE_TYPE_OPTIONS,
   SKILL_CATALOG_OPTIONS,
   TECH_STACK_SUGGESTIONS,
 } from "@/constants/catalog";
 import type { LandingPageFormValues } from "../schemas";
+import { SectionHeaderFields } from "./SectionHeaderFields";
 import { SectionRow } from "./SectionRow";
 
 type ExperienceTabProps = {
@@ -25,11 +28,43 @@ export function ExperienceTab({ isEditing }: ExperienceTabProps) {
 
   return (
     <div className="divide-y divide-white/[0.07]">
+      <SectionRow
+        title="Section header"
+        description="Unified heading and per-tab period labels displayed above the Experience & Education timeline switcher."
+      >
+        <SectionHeaderFields
+          prefix="experience.sectionHeader"
+          disabled={disabled}
+          showMeta={false}
+          previewMeta={values.experience.experienceTabMeta}
+          eyebrowPlaceholder="Background"
+          titlePlaceholder="Experience & Education"
+          descriptionPlaceholder="Production frontend roles paired with formal informatics studies"
+        />
+
+        <div className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
+          <FormFieldInput
+            name="experience.experienceTabMeta"
+            label="Experience tab meta"
+            placeholder="2024 — Present"
+            className="font-mono tabular-nums"
+            disabled={disabled}
+          />
+          <FormFieldInput
+            name="experience.educationTabMeta"
+            label="Education tab meta"
+            placeholder="2021 — 2025"
+            className="font-mono tabular-nums"
+            disabled={disabled}
+          />
+        </div>
+      </SectionRow>
+
       <FieldArray name="experience.items">
         {({ push, remove }) => (
           <SectionRow
-            title="Career timeline"
-            description="Companies, roles, tenure, numbered responsibilities, and tech stack."
+            title="Work experience"
+            description="Companies, roles, tenure, numbered responsibilities, and tech stack shown under the Experience tab."
             meta={`${String(values.experience.items.length).padStart(2, "0")}`}
             action={
               isEditing && (
@@ -194,6 +229,121 @@ export function ExperienceTab({ isEditing }: ExperienceTabProps) {
                     name={`experience.items.${index}.techStack`}
                     label="Tech Stack"
                     placeholder="Select or add technologies..."
+                    suggestions={TECH_STACK_SUGGESTIONS}
+                    disabled={disabled}
+                  />
+                </div>
+              ))}
+            </div>
+          </SectionRow>
+        )}
+      </FieldArray>
+
+      <FieldArray name="experience.educations">
+        {({ push, remove }) => (
+          <SectionRow
+            title="Education"
+            description="Universities, bootcamps, and certifications shown under the Education tab."
+            meta={`${String(values.experience.educations.length).padStart(2, "0")}`}
+            action={
+              isEditing && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    push({
+                      institution: "",
+                      program: "",
+                      period: "",
+                      type: "University",
+                      summary: "",
+                      skills: [],
+                    })
+                  }
+                >
+                  <Plus size={14} strokeWidth={1.75} />
+                  Add education
+                </Button>
+              )
+            }
+          >
+            <div className="space-y-4">
+              {values.experience.educations.map((edu, index) => (
+                <div
+                  key={index}
+                  className="space-y-5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-primary font-mono text-xs tabular-nums">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-foreground text-sm font-medium">
+                        {edu.institution || "New education"}
+                      </span>
+                      <span className="text-muted-foreground font-mono text-[11px]">
+                        · {edu.type}
+                      </span>
+                    </div>
+
+                    {isEditing && values.experience.educations.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => remove(index)}
+                        className="text-muted-foreground hover:text-destructive h-7 px-2 text-xs"
+                      >
+                        <Trash2 size={13} strokeWidth={1.5} />
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <FormFieldInput
+                      name={`experience.educations.${index}.institution`}
+                      label="Institution"
+                      placeholder="Alterra Academy"
+                      disabled={disabled}
+                    />
+                    <FormFieldInput
+                      name={`experience.educations.${index}.program`}
+                      label="Program / Major"
+                      placeholder="Frontend Engineering With React"
+                      disabled={disabled}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <FormFieldInput
+                      name={`experience.educations.${index}.period`}
+                      label="Period"
+                      placeholder="2021 — 2025"
+                      className="font-mono tabular-nums"
+                      disabled={disabled}
+                    />
+                    <FormFieldSelect
+                      name={`experience.educations.${index}.type`}
+                      label="Type"
+                      options={EDUCATION_TYPE_OPTIONS}
+                      disabled={disabled}
+                    />
+                  </div>
+
+                  <FormFieldTextarea
+                    name={`experience.educations.${index}.summary`}
+                    label="Summary"
+                    placeholder="Key focus areas, coursework, or engineering training..."
+                    rows={3}
+                    disabled={disabled}
+                  />
+
+                  <FormFieldComboboxTags
+                    name={`experience.educations.${index}.skills`}
+                    label="Skills"
+                    placeholder="Select or add skills..."
                     suggestions={TECH_STACK_SUGGESTIONS}
                     disabled={disabled}
                   />

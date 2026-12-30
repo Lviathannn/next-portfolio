@@ -12,6 +12,10 @@ export type ProjectArticle = {
   subtitle: string;
   description: string;
   image: string;
+  /**
+   * Gallery images rendered as a multi-image carousel on the project detail article page.
+   */
+  images?: string[];
   tags: string[];
   gitHub: string;
   demo: string;
