@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import ProjectArticleCarousel from "@/components/features/projectsList/ProjectArticleCarousel";
 import ArticleContent from "@/components/ui/ArticleContent";
 import Blob from "@/components/ui/Blob";
 import { GithubIcon } from "@/components/ui/BrandIcons";
@@ -59,6 +59,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const { html: articleHtml, headings } = prepareArticleHtml(
     project.contentHtml,
   );
+  const galleryImages =
+    project.images && project.images.length > 0
+      ? project.images
+      : [project.image];
 
   return (
     <main className="px-container relative min-h-screen overflow-x-clip pt-28 pb-24 lg:pt-36 lg:pb-32">
@@ -172,27 +176,10 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </ScrollReveal>
 
         <ScrollReveal direction="up" delay={0.1} className="mt-12">
-          <div className="bg-primary/85 overflow-hidden rounded-2xl border border-slate-200 shadow-xl dark:border-white/10">
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#12141b] px-4 py-3">
-              <div className="flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-full bg-red-500" />
-                <span className="h-3 w-3 rounded-full bg-yellow-500" />
-                <span className="h-3 w-3 rounded-full bg-green-500" />
-              </div>
-              <span className="hidden w-12 sm:block" aria-hidden="true" />
-            </div>
-
-            <div className="bg-dark relative aspect-video w-full overflow-hidden">
-              <Image
-                src={project.image}
-                alt={project.title}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 85vw"
-                className="object-cover object-top"
-              />
-            </div>
-          </div>
+          <ProjectArticleCarousel
+            title={project.title}
+            images={galleryImages}
+          />
         </ScrollReveal>
 
         <div className="mt-12 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-16">
@@ -251,8 +238,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </div>
       </article>
 
-      <Blob className="-left-20 top-12 h-60 w-60 bg-accent_primary/35 blur-2xl md:h-72 md:w-72 md:bg-accent_primary/40 md:blur-[95px] lg:-left-44 lg:h-96 lg:w-96 lg:blur-[115px]" />
-      <Blob className="-right-20 top-[28rem] h-60 w-60 bg-blue-500/30 blur-2xl md:h-72 md:w-72 md:bg-accent_secondary/35 md:blur-[95px] lg:-right-44 lg:h-96 lg:w-96 lg:blur-[115px]" />
+      <Blob className="bg-accent_primary/35 md:bg-accent_primary/40 top-12 -left-20 h-60 w-60 blur-2xl md:h-72 md:w-72 md:blur-[95px] lg:-left-44 lg:h-96 lg:w-96 lg:blur-[115px]" />
+      <Blob className="md:bg-accent_secondary/35 top-[28rem] -right-20 h-60 w-60 bg-blue-500/30 blur-2xl md:h-72 md:w-72 md:blur-[95px] lg:-right-44 lg:h-96 lg:w-96 lg:blur-[115px]" />
     </main>
   );
 }

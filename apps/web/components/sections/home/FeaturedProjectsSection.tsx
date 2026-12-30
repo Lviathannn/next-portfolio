@@ -133,12 +133,21 @@ export default function FeaturedProjectsSection() {
       id="featured-projects"
       className="relative flex scroll-mt-24 flex-col items-center gap-16 py-24"
     >
-      <ScrollReveal direction="up">
+      <ScrollReveal direction="up" className="w-full">
         <SectionTitle
           as="h2"
-          className="text-[2.1875rem] font-bold text-slate-600 md:text-[2.8125rem] md:font-bold dark:text-white"
-          title="Projects"
-          tagStyle="text-accent_primary font-bold"
+          eyebrow="Selected work"
+          title="Featured Projects"
+          description="Here are some of my best projects"
+          action={
+            <Link
+              href="/projects"
+              className="hover:text-accent_hover dark:hover:text-accent_primary inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 transition-colors dark:text-slate-200"
+            >
+              <span>All projects</span>
+              <ArrowUpRight size={16} strokeWidth={1.5} />
+            </Link>
+          }
         />
       </ScrollReveal>
 

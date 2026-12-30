@@ -28,14 +28,14 @@ export default function ContactSection() {
       <ScrollReveal direction="up" className="w-full">
         <GridCard className="relative w-full">
           <div className="z-10 grid w-full grid-cols-1 gap-10 rounded-2xl p-6 text-white sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-14">
-            {/* Left column: plain direct copy + 2 actions */}
             <div className="flex flex-col items-start lg:col-span-7">
               <p className="font-firacode text-[13px] font-medium text-slate-400">
                 West Java, Indonesia
               </p>
 
               <h2 className="mt-4 text-3xl leading-[1.1] font-medium tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">
-                Get in touch with Asrul
+                Get in touch with{" "}
+                <span className="text-accent_primary">Me</span>
               </h2>
 
               <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-slate-300">

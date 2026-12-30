@@ -11,6 +11,11 @@ export const projectArticles: ProjectArticle[] = [
     description:
       "Personal developer portfolio featuring an interactive CLI terminal, live GitHub/LeetCode/WakaTime metrics, and an interactive location map.",
     image: "/projects/portfolio.png",
+    images: [
+      "/projects/portfolio-hero.png",
+      "/projects/portfolio-experience.png",
+      "/projects/portfolio-stats.png",
+    ],
     tags: ["Next.js", "TypeScript", "Tailwind CSS", "Motion", "GraphQL"],
     gitHub: "https://github.com/Lviathannn/next-portfolio",
     demo: "https://asrul-portfolio.web.id",

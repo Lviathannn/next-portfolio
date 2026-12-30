@@ -13,12 +13,13 @@ export default function AboutSection() {
       id="about"
       className="relative mt-24 flex scroll-mt-24 flex-col items-center gap-16 pb-6 lg:pt-24"
     >
-      <ScrollReveal direction="up">
+      <ScrollReveal direction="up" className="w-full">
         <SectionTitle
           as="h2"
-          className="text-[2.1875rem] font-bold text-slate-600 md:text-[2.8125rem] md:font-bold dark:text-white"
+          eyebrow="Profile"
           title="About Me"
-          tagStyle="text-accent_primary font-bold"
+          description="Background, engineering focus, and downloadable resume"
+          meta="Frontend Engineer"
         />
       </ScrollReveal>
 
@@ -29,11 +30,11 @@ export default function AboutSection() {
               Muhammad Asrul Rifa Anwar
             </h3>
             <p className="mt-5 text-slate-500 dark:text-slate-300">
-              I am a Frontend Engineer specializing in Next Js and Typescript,
-              with a strong foundation in JavaScript and Typescript. Skilled in
-              designing and developing we bsites tailored to client
-              requirements, with a focus on performance, scalab ility, and
-              delivering exceptional user experiences.
+              I am a Frontend Engineer specializing in Next.js and TypeScript,
+              with a strong foundation in JavaScript and modern web
+              architecture. Skilled in designing and developing websites
+              tailored to client requirements, with a focus on performance,
+              scalability, and delivering exceptional user experiences.
             </p>
 
             <div className="mt-5 flex items-end gap-3">
