@@ -41,6 +41,7 @@ export const SKILL_CATALOG_OPTIONS: SelectOption[] = [
   { value: "github", label: "GitHub", meta: "Tools" },
   { value: "pnpm", label: "PNPM", meta: "Tools" },
   { value: "turborepo", label: "Turborepo", meta: "Tools" },
+  { value: "postgresql", label: "PostgreSQL", meta: "Tools" },
 ];
 
 /**

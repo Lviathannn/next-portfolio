@@ -2,7 +2,13 @@ export type TerminalOutputType =
   "bound" | "key-value" | "timeline" | "grouped-list" | "links" | "rich-text";
 
 export type TerminalBoundSource =
-  "about" | "experience" | "skills" | "projects" | "contact" | "cv";
+  | "about"
+  | "experience"
+  | "education"
+  | "skills"
+  | "projects"
+  | "contact"
+  | "cv";
 
 export type TerminalKeyValueRow = {
   key: string;
@@ -67,6 +73,7 @@ export const TERMINAL_BOUND_SOURCE_OPTIONS: {
 }[] = [
   { value: "about", label: "About Me", meta: "Landing Page" },
   { value: "experience", label: "Experience", meta: "Landing Page" },
+  { value: "education", label: "Education", meta: "Landing Page" },
   { value: "skills", label: "Skills", meta: "Skills Page" },
   { value: "projects", label: "Projects", meta: "Projects Page" },
   { value: "contact", label: "Contact", meta: "Landing Page" },

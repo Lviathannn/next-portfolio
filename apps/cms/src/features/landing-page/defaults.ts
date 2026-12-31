@@ -7,12 +7,11 @@ export const defaultLandingPageValues: LandingPageFormValues = {
     description:
       "Frontend Engineer specializing in Next.js and TypeScript, focused on building fast, maintainable web applications with refined user experiences.",
     stackList: [
-      "Next.js",
-      "Tailwind CSS",
-      "TanStack Query",
-      "Apollo Client",
-      "PostgreSQL",
-      "Turborepo",
+      "nextjs",
+      "tailwindcss",
+      "postgresql",
+      "turborepo",
+      "tanstack-query",
     ],
     buttons: [
       {
@@ -133,6 +132,8 @@ export const defaultLandingPageValues: LandingPageFormValues = {
       "turborepo",
     ],
     location: {
+      label: "Banjaranyar, Ciamis",
+      region: "Jawa Barat, Indonesia",
       latitude: "-7.509568",
       longitude: "108.582619",
     },
@@ -162,21 +163,25 @@ export const defaultLandingPageValues: LandingPageFormValues = {
       {
         icon: "mail",
         title: "Email",
+        value: "work.asrul@gmail.com",
         url: "mailto:work.asrul@gmail.com",
       },
       {
         icon: "message-circle",
         title: "WhatsApp",
+        value: "+62 819-5280-1343",
         url: "https://wa.me/6281952801343",
       },
       {
         icon: "code-2",
         title: "GitHub",
+        value: "Open profile",
         url: "https://github.com/Lviathannn",
       },
       {
         icon: "briefcase",
         title: "LinkedIn",
+        value: "Open profile",
         url: "https://www.linkedin.com/in/muhammadasrulrifaanwar/",
       },
     ],

@@ -66,6 +66,7 @@ export function ContactTab({ isEditing }: ContactTabProps) {
                     push({
                       icon: "mail",
                       title: "",
+                      value: "",
                       url: "",
                     })
                   }
@@ -105,7 +106,7 @@ export function ContactTab({ isEditing }: ContactTabProps) {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <FormFieldIconSelect
                         name={`contact.information.${index}.icon`}
                         label="Icon"
@@ -115,6 +116,12 @@ export function ContactTab({ isEditing }: ContactTabProps) {
                         name={`contact.information.${index}.title`}
                         label="Title"
                         placeholder="Email, WhatsApp, GitHub..."
+                        disabled={disabled}
+                      />
+                      <FormFieldInput
+                        name={`contact.information.${index}.value`}
+                        label="Display text"
+                        placeholder="work.asrul@gmail.com or Open profile"
                         disabled={disabled}
                       />
                       <FormFieldInput

@@ -5,7 +5,16 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-01",
     slug: "my-portfolio",
     title: "My Portfolio",
-    thumbnail: "/projects/portfolio.png",
+    subtitle:
+      "A developer portfolio built around an interactive CLI terminal, live activity data, and modular Next.js App Router architecture",
+    description:
+      "Personal developer portfolio featuring an interactive CLI terminal, live GitHub/LeetCode/WakaTime metrics, and an interactive location map.",
+    thumbnail: "/projects/portfolio-hero.png",
+    images: [
+      "/projects/portfolio-hero.png",
+      "/projects/portfolio-experience.png",
+      "/projects/portfolio-stats.png",
+    ],
     url: "https://asrul-portfolio.web.id",
     repoUrl: "https://github.com/Lviathannn/next-portfolio",
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Motion", "GraphQL"],
@@ -35,7 +44,12 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-02",
     slug: "sinarmas-internal-portal",
     title: "Banking Operations Web Portal",
+    subtitle:
+      "Internal micro-frontend operations dashboard for multi-step approvals and audit tracking across distributed banking squads",
+    description:
+      "Private internal banking operations portal with micro-frontend module boundaries, strict API typing, and role-based route guards.",
     thumbnail: null,
+    images: [],
     url: null,
     repoUrl: null,
     techStack: ["Next.js", "TypeScript", "Micro Frontend", "TanStack Query"],
@@ -61,7 +75,12 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-03",
     slug: "sabreena-construction",
     title: "Sabreena Construction",
+    subtitle:
+      "A headless CMS-backed company profile and project showcase designed for clear service discovery",
+    description:
+      "Modern company profile and construction landing page powered by headless CMS with responsive layouts and smooth animations.",
     thumbnail: "/projects/sabreena-construction.png",
+    images: ["/projects/sabreena-construction.png"],
     url: "https://sabreena-landingpages.vercel.app/",
     repoUrl: "https://github.com/Lviathannn/sabreena-landingpages",
     techStack: [
@@ -93,7 +112,12 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-04",
     slug: "hash-table-implementation",
     title: "Hash Table Implementation",
+    subtitle:
+      "An interactive data-structure visualizer demonstrating hashing, bucket indexing, and collision handling",
+    description:
+      "Interactive computer science visualizer demonstrating hash table insertion, collision handling, and bucket lookup in real time.",
     thumbnail: "/projects/hashtable.png",
+    images: ["/projects/hashtable.png"],
     url: "https://hashtable-implementation.vercel.app/",
     repoUrl: "https://github.com/Lviathannn/hashtable-implementation",
     techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Shadcn UI"],
@@ -118,7 +142,12 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-05",
     slug: "my-quran",
     title: "My Qur'an",
+    subtitle:
+      "A distraction-free digital Al-Qur'an reader with instant surah search and recitation audio playback",
+    description:
+      "Clean, accessible digital Al-Qur'an web application with surah search, audio playback, and distraction-free reading experience.",
     thumbnail: "/projects/my-quran.png",
+    images: ["/projects/my-quran.png"],
     url: "https://my-alquran-id.vercel.app/",
     repoUrl: "https://github.com/Lviathannn/my-quran",
     techStack: ["React.js", "Tailwind CSS", "Flowbite", "Vite"],
@@ -143,7 +172,12 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-06",
     slug: "old-portfolio",
     title: "Old Portfolio",
+    subtitle:
+      "First-generation single-page developer portfolio built with React, Vite, Tailwind CSS, and Framer Motion",
+    description:
+      "First-generation personal portfolio built as a fast single-page application featuring dark/light theming and smooth scroll navigation.",
     thumbnail: "/projects/old-portfolio.png",
+    images: ["/projects/old-portfolio.png"],
     url: "https://muhammadasrul-v1.vercel.app",
     repoUrl: "https://github.com/Lviathannn/my-portfolio",
     techStack: ["React.js", "Tailwind CSS", "Framer Motion", "Vite"],
@@ -164,7 +198,12 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-07",
     slug: "pmii-website",
     title: "PMII Website",
+    subtitle:
+      "Organization web portal for Media Pergerakan PMII Komisariat Darussalam Ciamis showcasing teams, galleries, and student publications",
+    description:
+      "Campus organization portal featuring leadership profiles, Kopri and Rayon directories, event galleries, and a publication blog.",
     thumbnail: "/projects/pmii.png",
+    images: ["/projects/pmii.png"],
     url: "https://www.mediapergerakandarussalamciamis.or.id/",
     repoUrl: "https://github.com/Lviathannn/pmii-website",
     techStack: ["React.js", "Tailwind CSS", "Flowbite", "Vite"],
@@ -189,7 +228,12 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-08",
     slug: "azizah-mukarromah-website",
     title: "Azizah Mukarromah Website",
+    subtitle:
+      "Mobile-first candidate profile and public program site built with Next.js, Next UI, and Framer Motion",
+    description:
+      "Public campaign and candidate profile website presenting biography, work programs, ballot details, and direct voter contact.",
     thumbnail: "/projects/web-caleg.png",
+    images: ["/projects/web-caleg.png"],
     url: "https://www.azizahmukarromah.online/",
     repoUrl: null,
     techStack: ["Next.js", "Tailwind CSS", "Next UI", "Framer Motion"],
@@ -214,7 +258,12 @@ export const MOCK_PROJECTS: ProjectRecord[] = [
     id: "proj-09",
     slug: "pokedex",
     title: "Pokedex",
+    subtitle:
+      "Framework-free Pokédex web app powered by vanilla JavaScript, Tailwind CSS, and the public PokéAPI",
+    description:
+      "Interactive Pokémon encyclopedia featuring real-time name search, elemental type filtering, and dynamic PokéAPI data cards.",
     thumbnail: "/projects/pokedex.png",
+    images: ["/projects/pokedex.png"],
     url: "https://lviathannn.github.io/pokedex/",
     repoUrl: "https://github.com/Lviathannn/pokedex",
     techStack: ["HTML", "Tailwind CSS", "JavaScript", "PokéAPI"],

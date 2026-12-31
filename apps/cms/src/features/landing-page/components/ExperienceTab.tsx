@@ -370,9 +370,21 @@ export function ExperienceTab({ isEditing }: ExperienceTabProps) {
 
       <SectionRow
         title="Map location"
-        description="Latitude and longitude coordinates rendered by the interactive location card."
+        description="Display labels and coordinates rendered by the interactive location card and its fallback."
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormFieldInput
+            name="experience.location.label"
+            label="Label"
+            placeholder="Banjaranyar, Ciamis"
+            disabled={disabled}
+          />
+          <FormFieldInput
+            name="experience.location.region"
+            label="Region"
+            placeholder="Jawa Barat, Indonesia"
+            disabled={disabled}
+          />
           <FormFieldInput
             name="experience.location.latitude"
             label="Latitude"

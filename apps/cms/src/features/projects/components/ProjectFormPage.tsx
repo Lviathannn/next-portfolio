@@ -6,7 +6,7 @@ import {
   Check,
   FilePlus2,
   FolderKanban,
-  ImageIcon,
+  Images,
   Loader2,
   Lock,
   Pencil,
@@ -15,8 +15,9 @@ import { toast } from "sonner";
 import {
   FormFieldComboboxTags,
   FormFieldInput,
-  FormFieldMedia,
+  FormFieldMediaList,
   FormFieldSelect,
+  FormFieldTextarea,
   FormFieldWysiwyg,
 } from "@/components/form";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -63,7 +64,9 @@ export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
     if (mode === "edit" && existingProject) {
       return {
         title: existingProject.title,
-        thumbnail: existingProject.thumbnail ?? "",
+        subtitle: existingProject.subtitle,
+        description: existingProject.description,
+        images: existingProject.images,
         url: existingProject.url ?? "",
         repoUrl: existingProject.repoUrl ?? "",
         category: existingProject.category,
@@ -121,7 +124,7 @@ export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
           {
             description:
               pendingFiles > 0
-                ? "Preparing FormData with thumbnail upload..."
+                ? `Preparing FormData with ${pendingFiles} ${pendingFiles === 1 ? "image" : "images"}...`
                 : isEdit
                   ? "Updating project details..."
                   : "Creating new project entry...",
@@ -195,8 +198,8 @@ export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
               title={isEdit ? "Edit Project" : "Create Project"}
               subtitle={
                 isEdit && existingProject
-                  ? `Update ${existingProject.title} metadata, links, thumbnail, and WYSIWYG content`
-                  : "Publish a new project with thumbnail, tech stack metadata, and WYSIWYG content"
+                  ? `Update ${existingProject.title} metadata, gallery carousel, links, and WYSIWYG content`
+                  : "Publish a new project with carousel gallery, summary copy, tech stack, and WYSIWYG content"
               }
               actions={
                 <div className="flex items-center gap-2.5">
@@ -207,7 +210,8 @@ export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
                           aria-hidden="true"
                           className="bg-primary h-1.5 w-1.5 rounded-full"
                         />
-                        Thumbnail queued
+                        {pendingFilesCount}{" "}
+                        {pendingFilesCount === 1 ? "image" : "images"} queued
                       </>
                     ) : dirty ? (
                       <>
@@ -265,7 +269,7 @@ export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
             />
 
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-              {/* Left: Title & WYSIWYG Content */}
+              {/* Left: Title, Subtitle, Short Description & WYSIWYG Content */}
               <div className="space-y-6 lg:col-span-8">
                 <div className="space-y-5 rounded-xl border border-white/[0.08] bg-white/[0.015] p-5 sm:p-6">
                   <FormFieldInput
@@ -281,6 +285,20 @@ export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
                     }
                   />
 
+                  <FormFieldInput
+                    name="subtitle"
+                    label="Subtitle"
+                    placeholder="A developer portfolio built around an interactive CLI terminal and live telemetry"
+                    description="Lead sentence displayed beneath the article title on the project detail page."
+                  />
+
+                  <FormFieldTextarea
+                    name="description"
+                    label="Short description"
+                    placeholder="Concise summary for featured cards, project listings, and SEO metadata..."
+                    rows={2}
+                  />
+
                   <FormFieldWysiwyg
                     name="contentHtml"
                     label="Content (WYSIWYG)"
@@ -292,20 +310,19 @@ export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
                 </div>
               </div>
 
-              {/* Right: Thumbnail, Metadata, Optional Links */}
+              {/* Right: Multi-Image Carousel Gallery, Metadata, Optional Links */}
               <aside className="space-y-6 lg:sticky lg:top-20 lg:col-span-4">
-                {/* Thumbnail */}
+                {/* Gallery images */}
                 <div className="rounded-xl border border-white/[0.08] bg-white/[0.015] p-5">
-                  <FormFieldMedia
-                    name="thumbnail"
-                    label="Thumbnail"
-                    description="16:10 recommended. Uploaded to Cloudinary when you submit."
-                    accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,image/avif"
-                    kind="image"
+                  <FormFieldMediaList
+                    name="images"
+                    label="Gallery images"
+                    description="First image acts as card cover. Additional images display in the article carousel."
+                    maxItems={8}
                     labelRight={
-                      <span className="text-muted-foreground inline-flex items-center gap-1 font-mono text-[11px]">
-                        <ImageIcon size={12} strokeWidth={1.5} />
-                        Optional
+                      <span className="text-muted-foreground inline-flex items-center gap-1 font-mono text-[11px] tabular-nums">
+                        <Images size={12} strokeWidth={1.5} />
+                        {values.images.length}/8
                       </span>
                     }
                   />

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PROJECT_CATEGORIES, type ProjectCategory } from "./types";
 
-const MAX_THUMBNAIL_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/jpeg",
@@ -38,13 +38,9 @@ const optionalHttpUrlSchema = z
     }
   }, "Enter a valid URL starting with https:// or leave blank if private");
 
-const optionalThumbnailSchema = z
-  .custom<string | File | null>()
+const galleryImageItemSchema = z
+  .custom<string | File>()
   .superRefine((val, ctx) => {
-    if (val === null || val === undefined || val === "") {
-      return;
-    }
-
     if (val instanceof File) {
       if (val.size === 0) {
         ctx.addIssue({
@@ -53,26 +49,26 @@ const optionalThumbnailSchema = z
         });
         return;
       }
-      if (val.size > MAX_THUMBNAIL_BYTES) {
+      if (val.size > MAX_IMAGE_BYTES) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Thumbnail exceeds maximum size of 10 MB",
+          message: "Each image must be 10 MB or smaller",
         });
         return;
       }
       if (!ALLOWED_IMAGE_MIME_TYPES.has(val.type)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Thumbnail must be JPEG, PNG, WebP, GIF, SVG, or AVIF",
+          message: "Images must be JPEG, PNG, WebP, GIF, SVG, or AVIF",
         });
       }
       return;
     }
 
-    if (typeof val !== "string") {
+    if (typeof val !== "string" || val.trim().length === 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Invalid thumbnail value",
+        message: "Invalid image value",
       });
     }
   });
@@ -83,7 +79,19 @@ export const projectFormSchema = z.object({
     .trim()
     .min(2, "Title must be at least 2 characters")
     .max(120, "Title must be 120 characters or fewer"),
-  thumbnail: optionalThumbnailSchema,
+  subtitle: z
+    .string()
+    .trim()
+    .min(4, "Subtitle is required for the article header")
+    .max(220, "Subtitle must be 220 characters or fewer"),
+  description: z
+    .string()
+    .trim()
+    .min(10, "Short description is required for cards and SEO metadata")
+    .max(300, "Description must be 300 characters or fewer"),
+  images: z
+    .array(galleryImageItemSchema)
+    .max(8, "You can attach up to 8 gallery images"),
   url: optionalHttpUrlSchema,
   repoUrl: optionalHttpUrlSchema,
   category: z.enum(categoryValues),
@@ -116,7 +124,9 @@ export function createProjectSlug(title: string): string {
 
 export const defaultProjectFormValues: ProjectFormValues = {
   title: "",
-  thumbnail: "",
+  subtitle: "",
+  description: "",
+  images: [],
   url: "",
   repoUrl: "",
   category: "Web App",

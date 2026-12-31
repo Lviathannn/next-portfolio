@@ -13,6 +13,11 @@ export {
 export { FormFieldInput, type FormFieldInputProps } from "./form-field-input";
 export { FormFieldMedia, type FormFieldMediaProps } from "./form-field-media";
 export {
+  FormFieldMediaList,
+  type FormFieldMediaListProps,
+  type MediaListItemValue,
+} from "./form-field-media-list";
+export {
   FormFieldMultiSelect,
   type FormFieldMultiSelectProps,
 } from "./form-field-multi-select";

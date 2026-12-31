@@ -81,6 +81,13 @@ function mergeWithDefaults(
     contact: {
       ...defaultLandingPageValues.contact,
       ...saved.contact,
+      information:
+        saved.contact?.information && saved.contact.information.length > 0
+          ? saved.contact.information.map((item) => ({
+              ...item,
+              value: item.value || item.url,
+            }))
+          : defaultLandingPageValues.contact.information,
       button1: {
         ...defaultLandingPageValues.contact.button1,
         ...saved.contact?.button1,

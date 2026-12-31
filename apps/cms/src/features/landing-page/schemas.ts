@@ -126,6 +126,7 @@ const educationItemSchema = z.object({
 const contactInfoItemSchema = z.object({
   icon: iconKeySchema,
   title: z.string().trim().min(1, "Title is required"),
+  value: z.string().trim().min(1, "Display text is required"),
   url: z.string().trim().min(1, "URL is required"),
 });
 
@@ -183,6 +184,8 @@ export const landingPageSchema = z.object({
       .min(1, "Add at least one education"),
     skillsSet: z.array(z.string()),
     location: z.object({
+      label: z.string().trim().min(1, "Location label is required"),
+      region: z.string().trim().min(1, "Region is required"),
       latitude: z
         .string()
         .trim()

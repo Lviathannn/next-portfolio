@@ -5,7 +5,10 @@ export type ProjectRecord = {
   id: string;
   slug: string;
   title: string;
+  subtitle: string;
+  description: string;
   thumbnail: string | null;
+  images: string[];
   url: string | null;
   techStack: string[];
   repoUrl: string | null;

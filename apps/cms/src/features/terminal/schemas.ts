@@ -15,6 +15,7 @@ const outputTypes: [TerminalOutputType, ...TerminalOutputType[]] = [
 const boundSources: [TerminalBoundSource, ...TerminalBoundSource[]] = [
   "about",
   "experience",
+  "education",
   "skills",
   "projects",
   "contact",

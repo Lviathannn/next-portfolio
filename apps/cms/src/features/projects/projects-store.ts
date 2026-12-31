@@ -21,14 +21,26 @@ export function getProjectBySlugSync(slug: string): ProjectRecord | undefined {
   return inMemoryProjects.find((project) => project.slug === slug);
 }
 
-function resolvePreviewThumbnail(value: string | File | null): string | null {
-  if (value instanceof File) {
-    return URL.createObjectURL(value);
+function resolvePreviewImages(items: Array<string | File>): string[] {
+  return items
+    .map((value) => {
+      if (value instanceof File) {
+        return URL.createObjectURL(value);
+      }
+      if (typeof value === "string" && value.trim().length > 0) {
+        return value.trim();
+      }
+      return null;
+    })
+    .filter((url): url is string => Boolean(url));
+}
+
+function buildProjectImageFolders(count: number): Record<string, string> {
+  const folders: Record<string, string> = {};
+  for (let i = 0; i < count; i += 1) {
+    folders[`images.${i}`] = "projects";
   }
-  if (typeof value === "string" && value.trim().length > 0) {
-    return value.trim();
-  }
-  return null;
+  return folders;
 }
 
 export function useCreateProjectMutation() {
@@ -36,9 +48,9 @@ export function useCreateProjectMutation() {
 
   return useMutation({
     mutationFn: async (values: ProjectFormValues): Promise<ProjectRecord> => {
-      // Builds FormData with changed thumbnail File ready for backend POST /api/projects
+      // Builds FormData with changed image Files ready for backend POST /api/projects
       buildMultipartFormData(values, {
-        folders: { thumbnail: "projects" },
+        folders: buildProjectImageFolders(values.images.length),
       });
 
       const baseSlug =
@@ -51,11 +63,16 @@ export function useCreateProjectMutation() {
         counter += 1;
       }
 
+      const resolvedImages = resolvePreviewImages(values.images);
+
       const created: ProjectRecord = {
         id: `proj-${Date.now()}`,
         slug: uniqueSlug,
         title: values.title.trim(),
-        thumbnail: resolvePreviewThumbnail(values.thumbnail),
+        subtitle: values.subtitle.trim(),
+        description: values.description.trim(),
+        thumbnail: resolvedImages[0] ?? null,
+        images: resolvedImages,
         url: values.url.trim() || null,
         repoUrl: values.repoUrl.trim() || null,
         techStack: values.techStack,
@@ -89,9 +106,9 @@ export function useUpdateProjectMutation() {
     }): Promise<ProjectRecord> => {
       const { slug, values } = params;
 
-      // Builds FormData with changed thumbnail File ready for backend PUT /api/projects/:slug
+      // Builds FormData with changed image Files ready for backend PUT /api/projects/:slug
       buildMultipartFormData(values, {
-        folders: { thumbnail: "projects" },
+        folders: buildProjectImageFolders(values.images.length),
       });
 
       const existing = inMemoryProjects.find((item) => item.slug === slug);
@@ -99,10 +116,15 @@ export function useUpdateProjectMutation() {
         throw new Error("Project not found");
       }
 
+      const resolvedImages = resolvePreviewImages(values.images);
+
       const updated: ProjectRecord = {
         ...existing,
         title: values.title.trim(),
-        thumbnail: resolvePreviewThumbnail(values.thumbnail),
+        subtitle: values.subtitle.trim(),
+        description: values.description.trim(),
+        thumbnail: resolvedImages[0] ?? null,
+        images: resolvedImages,
         url: values.url.trim() || null,
         repoUrl: values.repoUrl.trim() || null,
         techStack: values.techStack,

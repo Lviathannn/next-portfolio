@@ -78,6 +78,34 @@ function BoundSourcePreview({
         </div>
       );
 
+    case "education":
+      return (
+        <div className="space-y-3">
+          <p className="text-primary font-semibold">
+            {heading || "Education"} :
+          </p>
+          {defaultLandingPageValues.experience.educations.map((edu) => (
+            <div
+              key={edu.institution}
+              className="border-primary/40 border-l-2 pl-3"
+            >
+              <p className="font-semibold text-white">
+                {edu.institution}{" "}
+                <span className="font-normal text-slate-400">
+                  ({edu.period})
+                </span>
+              </p>
+              <p className="text-sky-300">{edu.program}</p>
+              {edu.skills.length > 0 && (
+                <p className="mt-0.5 text-slate-300">
+                  {edu.skills.join(" · ")}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      );
+
     case "skills":
       return (
         <div className="space-y-2">

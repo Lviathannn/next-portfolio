@@ -1,15 +1,15 @@
 import { FieldArray, useFormikContext } from "formik";
 import { Plus, Trash2 } from "lucide-react";
 import {
-  FormFieldComboboxTags,
   FormFieldIconSelect,
   FormFieldInput,
+  FormFieldMultiSelect,
   FormFieldSelect,
   FormFieldTextarea,
 } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { BUTTON_VARIANT_OPTIONS } from "@/constants/button-variants";
-import { TECH_STACK_SUGGESTIONS } from "@/constants/catalog";
+import { SKILL_CATALOG_OPTIONS } from "@/constants/catalog";
 import type { LandingPageFormValues } from "../schemas";
 import { ButtonPreviewStage } from "./ButtonPreviewStage";
 import { SectionRow } from "./SectionRow";
@@ -54,14 +54,14 @@ export function HeroTab({ isEditing }: HeroTabProps) {
 
       <SectionRow
         title="Stack marquee"
-        description="Technologies scrolling across the hero brand marquee."
+        description="Skills selected from the Skills catalog whose icons scroll across the hero brand marquee."
         meta={`${String(values.hero.stackList.length).padStart(2, "0")}`}
       >
-        <FormFieldComboboxTags
+        <FormFieldMultiSelect
           name="hero.stackList"
           label="Stack List"
-          placeholder="Select or add stack items..."
-          suggestions={TECH_STACK_SUGGESTIONS}
+          placeholder="Select skills from Skills catalog..."
+          options={SKILL_CATALOG_OPTIONS}
           disabled={disabled}
         />
       </SectionRow>
