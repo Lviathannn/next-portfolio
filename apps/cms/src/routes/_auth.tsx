@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LoadingScreen } from "@/components/layout/LoadingScreen";
 import { AuthPreviewPanel } from "@/features/auth/components/AuthPreviewPanel";
 import { sessionQueryOptions } from "@/lib/session-query";
 
@@ -11,8 +13,13 @@ export const Route = createFileRoute("/_auth")({
       throw redirect({ to: "/", replace: true });
     }
   },
+  pendingComponent: AuthPending,
   component: AuthLayout,
 });
+
+function AuthPending() {
+  return <LoadingScreen label="Checking session" />;
+}
 
 function AuthLayout() {
   return (
@@ -30,7 +37,11 @@ function AuthLayout() {
         </div>
 
         <div className="mx-auto my-12 w-full max-w-95">
-          <Outlet />
+          <Suspense
+            fallback={<LoadingScreen fullScreen={false} label="Loading form" />}
+          >
+            <Outlet />
+          </Suspense>
         </div>
 
         <footer className="border-border text-muted-foreground flex items-center justify-center border-t pt-6 font-mono text-xs">

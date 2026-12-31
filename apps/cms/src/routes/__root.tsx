@@ -6,8 +6,9 @@ import {
   createRootRouteWithContext,
   useRouterState,
 } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LoadingScreen } from "@/components/layout/LoadingScreen";
+import { TopLoader } from "@/components/layout/TopLoader";
 import { Button } from "@/components/ui/button";
 import { getProjectBySlugSync } from "@/features/projects/projects-store";
 import { getTerminalCommandByIdSync } from "@/features/terminal/terminal-store";
@@ -30,7 +31,7 @@ const ROUTE_TITLES: Record<string, string> = {
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
-  pendingComponent: PendingComponent,
+  pendingComponent: RootPendingComponent,
   notFoundComponent: NotFoundComponent,
 });
 
@@ -78,19 +79,16 @@ function RootComponent() {
     document.title = "Asrul CMS";
   }, [pathname]);
 
-  return <Outlet />;
+  return (
+    <>
+      <TopLoader />
+      <Outlet />
+    </>
+  );
 }
 
-function PendingComponent() {
-  return (
-    <main className="bg-background flex min-h-screen flex-col items-center justify-center gap-4 p-6">
-      <BrandLogo />
-      <div className="text-muted-foreground inline-flex items-center gap-2 font-mono text-xs">
-        <Loader2 size={14} strokeWidth={1.5} className="animate-spin" />
-        Loading workspace
-      </div>
-    </main>
-  );
+function RootPendingComponent() {
+  return <LoadingScreen label="Loading workspace" />;
 }
 
 function NotFoundComponent() {

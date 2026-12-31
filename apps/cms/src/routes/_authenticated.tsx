@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { CmsNavbar } from "@/components/layout/CmsNavbar";
 import { CmsSidebar } from "@/components/layout/CmsSidebar";
+import {
+  LoadingScreen,
+  PageLoadingSkeleton,
+} from "@/components/layout/LoadingScreen";
 import { sessionQueryOptions } from "@/lib/session-query";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -20,8 +24,13 @@ export const Route = createFileRoute("/_authenticated")({
 
     return { session };
   },
+  pendingComponent: AuthenticatedPending,
   component: AuthenticatedLayout,
 });
+
+function AuthenticatedPending() {
+  return <LoadingScreen label="Checking session" />;
+}
 
 function AuthenticatedLayout() {
   const { session } = Route.useRouteContext();
@@ -43,7 +52,9 @@ function AuthenticatedLayout() {
           />
 
           <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:py-7">
-            <Outlet />
+            <Suspense fallback={<PageLoadingSkeleton />}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
       </div>

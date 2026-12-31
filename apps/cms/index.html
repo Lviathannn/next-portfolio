@@ -13,7 +13,7 @@
       name="googlebot"
       content="noindex, nofollow, noarchive, nosnippet, noimageindex"
     />
-    <meta name="theme-color" content="#0c0d11" />
+    <meta name="theme-color" content="#090a0e" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,9 +22,91 @@
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background-color: #090a0e;
+        color: #f8fafc;
+        font-family: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      @keyframes boot-breathe {
+        0%,
+        100% {
+          opacity: 0.28;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      .boot-shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #090a0e;
+      }
+      .boot-brand {
+        position: relative;
+        display: inline-flex;
+        align-items: baseline;
+        animation: boot-breathe 1.6s ease-in-out infinite;
+        will-change: opacity;
+      }
+      .boot-name {
+        position: relative;
+        z-index: 1;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #f8fafc;
+      }
+      .boot-name::before {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: -6px;
+        z-index: -1;
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: #2dd4bf;
+      }
+      .boot-accent {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2dd4bf;
+      }
+      @media (min-width: 640px) {
+        .boot-name {
+          font-size: 36px;
+        }
+        .boot-name::before {
+          width: 18px;
+          height: 18px;
+        }
+        .boot-accent {
+          font-size: 30px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-brand {
+          animation: none;
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-shell" role="status" aria-label="Loading Asrul CMS">
+        <span class="boot-brand">
+          <span class="boot-name">Asrul CMS</span>
+          <span class="boot-accent">.()</span>
+        </span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

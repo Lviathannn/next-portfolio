@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Form, Formik } from "formik";
 import { Check, LayoutTemplate, Loader2, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
+import { PageLoadingSkeleton } from "@/components/layout/LoadingScreen";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -150,6 +151,10 @@ export function LandingPageWorkspace() {
       });
     },
   });
+
+  if (landingPageQuery.isPending) {
+    return <PageLoadingSkeleton />;
+  }
 
   return (
     <Formik<LandingPageFormValues>

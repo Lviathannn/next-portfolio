@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageLoadingSkeleton } from "@/components/layout/LoadingScreen";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import {
@@ -72,7 +73,7 @@ function filterMediaList(
 }
 
 export function GalleryWorkspace() {
-  const { data: items = [] } = useGalleryMediaQuery();
+  const { data: items = [], isPending } = useGalleryMediaQuery();
   const deleteMutation = useDeleteGalleryMediaMutation();
 
   const [search, setSearch] = useState("");
@@ -197,6 +198,10 @@ export function GalleryWorkspace() {
       },
     });
   };
+
+  if (isPending) {
+    return <PageLoadingSkeleton />;
+  }
 
   return (
     <section className="space-y-6">
