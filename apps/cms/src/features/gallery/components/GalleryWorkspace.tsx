@@ -208,7 +208,7 @@ export function GalleryWorkspace() {
       <PageHeader
         icon={Images}
         title="Gallery"
-        subtitle="Inspect and clean up Cloudinary images and PDF documents uploaded through CMS forms"
+        subtitle="Inspect and clean up S3 images and PDF documents uploaded through CMS forms"
       />
 
       {/* Search + Filters (View & Delete only — no upload controls) */}
@@ -509,7 +509,7 @@ export function GalleryWorkspace() {
               />
               <DrawerTitle>Filter gallery</DrawerTitle>
               <DrawerDescription className="sr-only">
-                Filter media assets by file type and Cloudinary folder
+                Filter media assets by file type and storage folder
               </DrawerDescription>
             </div>
             <Button

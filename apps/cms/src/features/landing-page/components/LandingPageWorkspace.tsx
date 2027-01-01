@@ -123,7 +123,7 @@ export function LandingPageWorkspace() {
       const toastId = toast.loading("Saving changes", {
         description:
           pendingFiles > 0
-            ? `Uploading ${pendingFiles} ${pendingFiles === 1 ? "file" : "files"} to Cloudinary and saving...`
+            ? `Uploading ${pendingFiles} ${pendingFiles === 1 ? "file" : "files"} to S3 storage and saving...`
             : "Updating landing page content...",
       });
       return { toastId };
@@ -144,7 +144,7 @@ export function LandingPageWorkspace() {
         id: context?.toastId,
         description:
           result.uploadedMedia.length > 0
-            ? `Saved content and uploaded ${result.uploadedMedia.length} media ${result.uploadedMedia.length === 1 ? "file" : "files"} to Cloudinary.`
+            ? `Saved content and uploaded ${result.uploadedMedia.length} media ${result.uploadedMedia.length === 1 ? "file" : "files"} to S3 storage.`
             : "Landing page content has been updated.",
       });
     },

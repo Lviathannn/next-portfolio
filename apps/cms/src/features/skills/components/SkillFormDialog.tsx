@@ -230,7 +230,7 @@ export function SkillFormDialog({
                 <FormFieldMedia
                   name="image"
                   label="Image"
-                  description="Square PNG or SVG icon. Uploaded to Cloudinary on submit."
+                  description="Square PNG or SVG icon. Uploaded to S3 storage on submit."
                   accept="image/png,image/svg+xml,image/webp,image/jpeg,image/avif"
                   kind="image"
                   labelRight={

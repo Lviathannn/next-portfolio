@@ -131,7 +131,7 @@ function MediaAttachmentRow({
     ? isSubmitting
       ? `${slideLabel} · Uploading...`
       : `${slideLabel} · ${formatBytes(item.size)} · Ready on save`
-    : `${slideLabel} · ${stringUrl.startsWith("http") ? "Cloudinary" : "Stored"}`;
+    : `${slideLabel} · ${stringUrl.startsWith("http") ? "S3 Storage" : "Stored"}`;
 
   return (
     <Attachment state={state}>

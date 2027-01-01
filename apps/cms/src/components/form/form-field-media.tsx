@@ -124,10 +124,10 @@ export function FormFieldMedia({
 
   const subtitle = isFile
     ? isSubmitting
-      ? `${formatBytes(value.size)} · Uploading to Cloudinary...`
+      ? `${formatBytes(value.size)} · Uploading to S3 storage...`
       : `${formatBytes(value.size)} · Ready to upload on save`
     : stringUrl.startsWith("http")
-      ? "Cloudinary · Stored"
+      ? "S3 Storage · Stored"
       : stringUrl;
 
   const handleClear = () => {

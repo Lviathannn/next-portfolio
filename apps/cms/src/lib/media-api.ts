@@ -63,7 +63,7 @@ export async function uploadMedia(params: {
 
     return data.data;
   } catch (error) {
-    throw extractApiError(error, "Failed to upload file to Cloudinary");
+    throw extractApiError(error, "Failed to upload file to S3 storage");
   }
 }
 

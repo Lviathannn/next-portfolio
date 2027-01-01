@@ -59,7 +59,7 @@ export function AboutTab({ isEditing }: AboutTabProps) {
 
       <SectionRow
         title="Media & resume"
-        description="Portrait photo and downloadable CV file. Selected files are uploaded to Cloudinary when you click Save."
+        description="Portrait photo and downloadable CV file. Selected files are uploaded to S3 storage when you click Save."
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormFieldMedia

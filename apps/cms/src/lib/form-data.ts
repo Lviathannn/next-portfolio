@@ -4,7 +4,7 @@ export const FILE_FIELD_PREFIX = "file:";
 
 type BuildMultipartOptions = {
   /**
-   * Optional map of dot-separated field paths to Cloudinary subfolders,
+   * Optional map of dot-separated field paths to S3 storage subfolders,
    * e.g. `{ "about.image": "about", "about.cv": "documents" }`.
    */
   folders?: Record<string, string>;
@@ -20,7 +20,7 @@ export type MultipartBuildResult = {
  * Serializes a nested form values object into `FormData`:
  * - Any `File` instance at a field path is extracted and appended as `file:<dot.path>`
  * - Unchanged URL strings remain inside the JSON `payload` (so backend skips re-uploading them)
- * - Optional `folders` metadata is attached so backend stores each file in the right Cloudinary folder
+ * - Optional `folders` metadata is attached so backend stores each file in the right S3 storage folder
  */
 export function buildMultipartFormData<TValues extends Record<string, unknown>>(
   values: TValues,

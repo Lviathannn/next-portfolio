@@ -19,7 +19,7 @@ export function DeleteMediaDialog({
     <ConfirmDeleteDialog
       open={Boolean(item)}
       title="Delete media asset"
-      description="This permanently removes the file from Cloudinary and cannot be undone."
+      description="This permanently removes the file from S3 object storage and cannot be undone."
       confirmLabel="Delete file"
       isPending={isDeleting}
       onOpenChange={(open) => {
