@@ -32,6 +32,13 @@ app.use(
   }),
 );
 
+app.get("/", (c) => {
+  return c.json({
+    status: "ok",
+    service: "@portfolio/api",
+  });
+});
+
 app.get("/health", (c) => {
   return c.json({
     status: "ok",
@@ -63,3 +70,4 @@ app.route("/api/skills", skillsRoutes);
 app.route("/api/terminal", terminalRoutes);
 
 export type AppType = typeof app;
+export default app;
