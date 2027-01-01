@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LoadingScreen } from "@/components/layout/LoadingScreen";
+import { TopLoader } from "@/components/layout/TopLoader";
 import { Button } from "@/components/ui/button";
 import { getProjectBySlugSync } from "@/features/projects/projects-store";
 import { getTerminalCommandByIdSync } from "@/features/terminal/terminal-store";
@@ -80,6 +81,7 @@ function RootComponent() {
 
   return (
     <>
+      <TopLoader />
       <Outlet />
     </>
   );
