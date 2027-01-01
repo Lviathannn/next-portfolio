@@ -1,20 +1,36 @@
 import React, { Suspense } from "react";
-import { skillLogo } from "@/constants/dummy";
 import dynamic from "next/dynamic";
 import CardSkeleton from "@/components/ui/CardSkeleton";
+import type { CmsSkill } from "@/services/cms";
 import { GridCard } from "./GridCard";
 import { getClient } from "@/services/graphql/ApolloClient";
 import { GET_ALL_SKILL } from "@/services/graphql/hygraph-gql";
+
 const SkillCard = dynamic(() => import("../../ui/SkillCard"), {
   loading: () => <CardSkeleton />,
 });
 
-type Props = {};
+type Props = {
+  skills?: CmsSkill[];
+};
 
-export default async function SkillGridCard({}: Props) {
-  const { data } = await getClient().query<SkillsData>({
-    query: GET_ALL_SKILL,
-  });
+export default async function SkillGridCard({ skills }: Props) {
+  let iconUrls: string[] = [];
+
+  if (skills && skills.length > 0) {
+    iconUrls = skills.map((skill) => skill.image).filter(Boolean);
+  } else {
+    try {
+      const { data } = await getClient().query<SkillsData>({
+        query: GET_ALL_SKILL,
+      });
+      iconUrls = (data?.skills ?? [])
+        .map((skill) => skill?.image?.url)
+        .filter((url): url is string => Boolean(url));
+    } catch {
+      iconUrls = [];
+    }
+  }
 
   return (
     <GridCard className="relative h-full max-h-full w-full">
@@ -27,9 +43,9 @@ export default async function SkillGridCard({}: Props) {
           className="grid max-h-96 w-full grid-cols-3 gap-5 overflow-auto px-5 sm:max-h-125 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
           id="skill"
         >
-          {data?.skills.map((skill, index) => (
-            <Suspense key={index} fallback={<CardSkeleton />}>
-              <SkillCard imgUrl={skill.image.url} />
+          {iconUrls.map((imgUrl, index) => (
+            <Suspense key={`${imgUrl}-${index}`} fallback={<CardSkeleton />}>
+              <SkillCard imgUrl={imgUrl} />
             </Suspense>
           ))}
         </div>

@@ -1,13 +1,38 @@
 import Blob from "@/components/ui/Blob";
+import { CmsIcon } from "@/components/ui/CmsIcon";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import SectionTitle from "@/components/ui/SectionTitle";
+import { normalizeImageSrc } from "@/components/ui/ServeImage";
 import { Button } from "@/components/ui/button";
-import { socials } from "@/constants/dummy";
-import { Download } from "lucide-react";
+import { socials as defaultSocials } from "@/constants/dummy";
+import type { CmsLandingPageData } from "@/services/cms";
 import Image from "next/image";
 import AboutImage from "@/public/me.jpeg";
 
-export default function AboutSection() {
+type AboutSectionProps = {
+  about?: CmsLandingPageData["about"];
+};
+
+export default function AboutSection({ about }: AboutSectionProps) {
+  const header = about?.sectionHeader ?? {
+    eyebrow: "Profile",
+    title: "About Me",
+    description: "Background, engineering focus, and downloadable resume",
+    meta: "Frontend Engineer",
+  };
+  const profileName = about?.title || "Muhammad Asrul Rifa Anwar";
+  const bio =
+    about?.description ||
+    "I am a Frontend Engineer specializing in Next.js and TypeScript, with a strong foundation in JavaScript and modern web architecture. Skilled in designing and developing websites tailored to client requirements, with a focus on performance, scalability, and delivering exceptional user experiences.";
+  const cvUrl = about?.cv || "/myCV.pdf";
+  const buttonText = about?.button?.text || "Download CV";
+  const buttonIcon = about?.button?.icon || "download";
+  const imageSrc = normalizeImageSrc(about?.image);
+  const isCustomRemoteImage = Boolean(
+    imageSrc &&
+    (imageSrc.startsWith("http://") || imageSrc.startsWith("https://")),
+  );
+
   return (
     <section
       id="about"
@@ -16,10 +41,10 @@ export default function AboutSection() {
       <ScrollReveal direction="up" className="w-full">
         <SectionTitle
           as="h2"
-          eyebrow="Profile"
-          title="About Me"
-          description="Background, engineering focus, and downloadable resume"
-          meta="Frontend Engineer"
+          eyebrow={header.eyebrow}
+          title={header.title}
+          description={header.description}
+          meta={header.meta || undefined}
         />
       </ScrollReveal>
 
@@ -27,15 +52,9 @@ export default function AboutSection() {
         <ScrollReveal className="w-full max-w-xl" direction="up" delay={0.08}>
           <article className="w-full">
             <h3 className="max-w-lg text-[2.5rem] leading-none font-bold text-slate-600 lg:text-[3rem] dark:text-white">
-              Muhammad Asrul Rifa Anwar
+              {profileName}
             </h3>
-            <p className="mt-5 text-slate-500 dark:text-slate-300">
-              I am a Frontend Engineer specializing in Next.js and TypeScript,
-              with a strong foundation in JavaScript and modern web
-              architecture. Skilled in designing and developing websites
-              tailored to client requirements, with a focus on performance,
-              scalability, and delivering exceptional user experiences.
-            </p>
+            <p className="mt-5 text-slate-500 dark:text-slate-300">{bio}</p>
 
             <div className="mt-5 flex items-end gap-3">
               <Button
@@ -43,33 +62,58 @@ export default function AboutSection() {
                 size="lg"
               >
                 <a
-                  href="/myCV.pdf"
-                  download="myCV.pdf"
-                  className="dark:text-dark flex gap-3 text-white"
+                  href={cvUrl}
+                  download={cvUrl.startsWith("/") ? "myCV.pdf" : undefined}
+                  target={cvUrl.startsWith("http") ? "_blank" : undefined}
+                  rel={cvUrl.startsWith("http") ? "noreferrer" : undefined}
+                  className="dark:text-dark flex items-center gap-3 text-white"
                 >
-                  <Download size={18} />
-                  Download CV
+                  <CmsIcon name={buttonIcon} size={18} strokeWidth={1.75} />
+                  {buttonText}
                 </a>
               </Button>
 
-              {socials.map((social) => (
-                <Button
-                  key={social.name}
-                  variant="outline"
-                  size="icon"
-                  className="hover:text-accent_primary! border-none bg-transparent! text-slate-500 dark:text-white"
-                  aria-label={`Link to ${social.name}`}
-                >
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Link to ${social.name}`}
-                  >
-                    <social.Icon size={18} />
-                  </a>
-                </Button>
-              ))}
+              {about?.socials && about.socials.length > 0
+                ? about.socials.map((social, idx) => (
+                    <Button
+                      key={`${social.url}-${idx}`}
+                      variant="outline"
+                      size="icon"
+                      className="hover:text-accent_primary! border-none bg-transparent! text-slate-500 dark:text-white"
+                      aria-label={`Link to ${social.alt}`}
+                    >
+                      <a
+                        href={social.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Link to ${social.alt}`}
+                      >
+                        <CmsIcon
+                          name={social.icon}
+                          size={18}
+                          strokeWidth={1.5}
+                        />
+                      </a>
+                    </Button>
+                  ))
+                : defaultSocials.map((social) => (
+                    <Button
+                      key={social.name}
+                      variant="outline"
+                      size="icon"
+                      className="hover:text-accent_primary! border-none bg-transparent! text-slate-500 dark:text-white"
+                      aria-label={`Link to ${social.name}`}
+                    >
+                      <a
+                        href={social.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Link to ${social.name}`}
+                      >
+                        <social.Icon size={18} />
+                      </a>
+                    </Button>
+                  ))}
             </div>
           </article>
         </ScrollReveal>
@@ -78,14 +122,24 @@ export default function AboutSection() {
           direction="up"
           delay={0.16}
         >
-          <Image
-            src={AboutImage}
-            alt="Muhammad Asrul Rifa Anwar"
-            fill
-            sizes="(max-width: 1024px) 320px, 384px"
-            className="object-cover object-top"
-            placeholder="blur"
-          />
+          {isCustomRemoteImage && imageSrc ? (
+            <Image
+              src={imageSrc}
+              alt={profileName}
+              fill
+              sizes="(max-width: 1024px) 320px, 384px"
+              className="object-cover object-top"
+            />
+          ) : (
+            <Image
+              src={AboutImage}
+              alt={profileName}
+              fill
+              sizes="(max-width: 1024px) 320px, 384px"
+              className="object-cover object-top"
+              placeholder="blur"
+            />
+          )}
         </ScrollReveal>
       </div>
 

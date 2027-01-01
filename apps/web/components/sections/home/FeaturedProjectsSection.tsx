@@ -13,13 +13,15 @@ import { ArrowUpRight } from "lucide-react";
 import Blob from "@/components/ui/Blob";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import SectionTitle from "@/components/ui/SectionTitle";
+import { normalizeImageSrc } from "@/components/ui/ServeImage";
 import {
-  featuredProjects,
+  featuredProjects as defaultFeaturedProjects,
   type FeaturedProject,
 } from "@/constants/featuredProjects";
+import type { CmsLandingPageData, CmsProject } from "@/services/cms";
 
 type StackedProjectCardProps = {
-  project: FeaturedProject;
+  project: FeaturedProject | CmsProject;
   index: number;
   total: number;
   progress: MotionValue<number>;
@@ -72,13 +74,15 @@ function StackedProjectCard({
           </div>
 
           <div className="bg-dark relative aspect-video w-full overflow-hidden">
-            <Image
-              src={project.image}
-              alt={project.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 80vw"
-              className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-            />
+            {normalizeImageSrc(project.image) && (
+              <Image
+                src={normalizeImageSrc(project.image)!}
+                alt={project.title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 80vw"
+                className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            )}
 
             <div className="from-primary/95 via-primary/85 to-primary/35 absolute inset-0 flex flex-col justify-end bg-gradient-to-t p-5 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:p-8">
               <div className="flex translate-y-3 flex-col gap-4 transition-transform duration-200 group-hover:translate-y-0 group-focus-visible:translate-y-0">
@@ -120,13 +124,32 @@ function StackedProjectCard({
   );
 }
 
-export default function FeaturedProjectsSection() {
+type FeaturedProjectsSectionProps = {
+  section?: CmsLandingPageData["featuredProject"];
+  projects?: CmsProject[];
+};
+
+export default function FeaturedProjectsSection({
+  section,
+  projects,
+}: FeaturedProjectsSectionProps) {
   const stackRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
     target: stackRef,
     offset: ["start start", "end end"],
   });
+
+  const header = section?.sectionHeader ?? {
+    eyebrow: "Selected work",
+    title: "Featured Projects",
+    description: "Here are some of my best projects",
+    meta: "",
+  };
+  const actionLabel = section?.actionLabel || "All projects";
+  const actionHref = section?.actionHref || "/projects";
+  const items =
+    projects && projects.length > 0 ? projects : defaultFeaturedProjects;
 
   return (
     <section
@@ -136,15 +159,16 @@ export default function FeaturedProjectsSection() {
       <ScrollReveal direction="up" className="w-full">
         <SectionTitle
           as="h2"
-          eyebrow="Selected work"
-          title="Featured Projects"
-          description="Here are some of my best projects"
+          eyebrow={header.eyebrow}
+          title={header.title}
+          description={header.description}
+          meta={header.meta || undefined}
           action={
             <Link
-              href="/projects"
+              href={actionHref}
               className="hover:text-accent_hover dark:hover:text-accent_primary inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 transition-colors dark:text-slate-200"
             >
-              <span>All projects</span>
+              <span>{actionLabel}</span>
               <ArrowUpRight size={16} strokeWidth={1.5} />
             </Link>
           }
@@ -155,12 +179,12 @@ export default function FeaturedProjectsSection() {
         ref={stackRef}
         className="relative z-10 flex w-full flex-col gap-10 pb-24 md:gap-12 md:pb-32"
       >
-        {featuredProjects.map((project, index) => (
+        {items.map((project, index) => (
           <StackedProjectCard
             key={project.slug}
             project={project}
             index={index}
-            total={featuredProjects.length}
+            total={items.length}
             progress={scrollYProgress}
           />
         ))}

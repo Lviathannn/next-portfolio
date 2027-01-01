@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Figtree, Fira_Code } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layouts/Navbar";
 import Footer from "@/components/layouts/Footer";
+import NavigationProgress from "@/components/ui/NavigationProgress";
+import { getPublicLandingPage } from "@/services/cms";
 import Theme from "@/services/providers/ThemeProvider";
 import { cn } from "@/utils/utils";
 import { Analytics } from "@vercel/analytics/react";
@@ -66,28 +69,33 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const landingPage = await getPublicLandingPage();
+
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
         suppressHydrationWarning
         className={cn(
-          "overflow-x-clip bg-slate-100 dark:bg-primary",
+          "dark:bg-primary overflow-x-clip bg-slate-100",
           figtree.className,
           firaCode.variable,
         )}
       >
         <Theme>
+          <Suspense fallback={null}>
+            <NavigationProgress />
+          </Suspense>
           <Navbar />
           {children}
           <Analytics />
           <SpeedInsights />
-          <div className="fixed bottom-0 left-0 right-0 top-0 -z-10 bg-[url('/grid.svg')]  opacity-15 invert dark:invert-0" />
-          <Footer />
+          <div className="fixed top-0 right-0 bottom-0 left-0 -z-10 bg-[url('/grid.svg')] opacity-15 invert dark:invert-0" />
+          <Footer footer={landingPage?.footer} />
         </Theme>
       </body>
     </html>

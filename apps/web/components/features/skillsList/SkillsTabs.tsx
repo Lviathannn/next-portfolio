@@ -1,4 +1,5 @@
 import type { SkillFilter, SkillItem } from "@portfolio/types";
+import { getPublicSkills } from "@/services/cms";
 import { getClient } from "@/services/graphql/ApolloClient";
 import {
   GET_ALL_SKILL,
@@ -14,7 +15,7 @@ type Props = {
   filter: SkillFilter;
 };
 
-function mapSkills(skills?: Skill[]): SkillItem[] {
+function mapHygraphSkills(skills?: Skill[]): SkillItem[] {
   return (skills ?? [])
     .filter((skill) => Boolean(skill?.image?.url))
     .map((skill) => ({
@@ -25,6 +26,28 @@ function mapSkills(skills?: Skill[]): SkillItem[] {
 }
 
 export default async function SkillsTabs({ filter }: Props) {
+  const cmsSkills = await getPublicSkills();
+
+  if (cmsSkills.length > 0) {
+    const toItem = (skill: (typeof cmsSkills)[number]): SkillItem => ({
+      id: skill.id,
+      title: skill.name,
+      logo: skill.image,
+    });
+
+    const skillsByTab: Record<SkillFilter, SkillItem[]> = {
+      all: cmsSkills.map(toItem),
+      language: cmsSkills.filter((s) => s.type === "Language").map(toItem),
+      library: cmsSkills.filter((s) => s.type === "Libraries").map(toItem),
+      tools: cmsSkills.filter((s) => s.type === "Tools").map(toItem),
+    };
+
+    return (
+      <SkillsTabsClient initialFilter={filter} skillsByTab={skillsByTab} />
+    );
+  }
+
+  // Fallback to legacy Hygraph source when CMS API is not reachable
   const client = getClient();
 
   const [allRes, languageRes, libraryRes, toolsRes] = await Promise.all([
@@ -35,10 +58,10 @@ export default async function SkillsTabs({ filter }: Props) {
   ]);
 
   const skillsByTab: Record<SkillFilter, SkillItem[]> = {
-    all: mapSkills(allRes?.data?.skills),
-    language: mapSkills(languageRes?.data?.skills),
-    library: mapSkills(libraryRes?.data?.skills),
-    tools: mapSkills(toolsRes?.data?.skills),
+    all: mapHygraphSkills(allRes?.data?.skills),
+    language: mapHygraphSkills(languageRes?.data?.skills),
+    library: mapHygraphSkills(libraryRes?.data?.skills),
+    tools: mapHygraphSkills(toolsRes?.data?.skills),
   };
 
   return <SkillsTabsClient initialFilter={filter} skillsByTab={skillsByTab} />;

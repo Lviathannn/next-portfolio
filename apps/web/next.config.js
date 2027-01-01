@@ -2,11 +2,16 @@
 const nextConfig = {
   transpilePackages: ["@portfolio/types"],
   images: {
+    dangerouslyAllowSVG: true,
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "*",
-        port: "",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**",
         pathname: "/**",
       },
     ],

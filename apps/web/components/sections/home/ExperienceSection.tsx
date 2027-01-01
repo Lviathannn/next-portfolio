@@ -16,11 +16,41 @@ import ScrollReveal from "@/components/ui/ScrollReveal";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GridCard } from "@/components/features/gridcard/GridCard";
+import type { CmsLandingPageData } from "@/services/cms";
 import { cn } from "@/utils/utils";
 
 type TimelineTab = "experience" | "education";
 
-const experiences: ExperienceItem[] = [
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+function formatMonthToken(raw: string): string {
+  const trimmed = raw.trim();
+  const match = /^(\d{4})-(\d{2})$/.exec(trimmed);
+  if (!match) return trimmed;
+  const monthIdx = Number(match[2]) - 1;
+  const month = MONTH_NAMES[monthIdx];
+  return month ? `${month} ${match[1]}` : trimmed;
+}
+
+function formatEmploymentType(raw: string): string {
+  if (raw === "Fulltime") return "Full-time";
+  return raw;
+}
+
+const DEFAULT_EXPERIENCES: ExperienceItem[] = [
   {
     role: "Frontend Engineer",
     company: "PT. Bank Sinarmas, Tbk.",
@@ -50,7 +80,7 @@ const experiences: ExperienceItem[] = [
   },
 ];
 
-const educations: EducationItem[] = [
+const DEFAULT_EDUCATIONS: EducationItem[] = [
   {
     institution: "Alterra Academy",
     program: "Frontend Engineering With React",
@@ -72,29 +102,6 @@ const educations: EducationItem[] = [
 ];
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-const TAB_ITEMS: {
-  value: TimelineTab;
-  label: string;
-  count: number;
-  Icon: typeof Briefcase;
-  meta: string;
-}[] = [
-  {
-    value: "experience",
-    label: "Experience",
-    count: experiences.length,
-    Icon: Briefcase,
-    meta: "2024 — Present",
-  },
-  {
-    value: "education",
-    label: "Education",
-    count: educations.length,
-    Icon: GraduationCap,
-    meta: "2021 — 2025",
-  },
-];
 
 function TimelineRail({ children }: { children: ReactNode }) {
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -131,18 +138,18 @@ function TimelineRail({ children }: { children: ReactNode }) {
   );
 }
 
-function ExperienceTimeline() {
+function ExperienceTimeline({ items }: { items: ExperienceItem[] }) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <TimelineRail>
-      {experiences.map((exp, index) => {
+      {items.map((exp, index) => {
         const isLeft = index % 2 === 0;
         const orderLabel = String(index + 1).padStart(2, "0");
 
         return (
           <div
-            key={exp.company}
+            key={`${exp.company}-${index}`}
             className="relative grid grid-cols-1 md:grid-cols-2 md:items-start"
           >
             {/* Timeline dot node */}
@@ -246,7 +253,7 @@ function ExperienceTimeline() {
                   <ol className="mt-6 space-y-3 border-t border-white/10 pt-5">
                     {exp.highlights.map((item, itemIdx) => (
                       <li
-                        key={item}
+                        key={`${item}-${itemIdx}`}
                         className="flex items-baseline gap-3 text-sm leading-relaxed text-slate-300"
                       >
                         <span className="font-firacode text-accent_primary w-5 shrink-0 text-xs font-medium tabular-nums">
@@ -278,18 +285,18 @@ function ExperienceTimeline() {
   );
 }
 
-function EducationTimeline() {
+function EducationTimeline({ items }: { items: EducationItem[] }) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <TimelineRail>
-      {educations.map((edu, index) => {
+      {items.map((edu, index) => {
         const isLeft = index % 2 === 0;
         const orderLabel = String(index + 1).padStart(2, "0");
 
         return (
           <div
-            key={edu.institution}
+            key={`${edu.institution}-${index}`}
             className="relative grid grid-cols-1 md:grid-cols-2 md:items-start"
           >
             {/* Timeline dot node */}
@@ -404,12 +411,68 @@ function EducationTimeline() {
   );
 }
 
-export default function ExperienceSection() {
+type ExperienceSectionProps = {
+  experience?: CmsLandingPageData["experience"];
+};
+
+export default function ExperienceSection({
+  experience,
+}: ExperienceSectionProps) {
   const [activeTab, setActiveTab] = useState<TimelineTab>("experience");
   const prefersReducedMotion = useReducedMotion();
 
+  const header = experience?.sectionHeader ?? {
+    eyebrow: "Background",
+    title: "Experience & Education",
+    description:
+      "Production frontend roles paired with formal informatics studies",
+    meta: "2024 — Present",
+  };
+
+  const experienceItems: ExperienceItem[] =
+    experience?.items && experience.items.length > 0
+      ? experience.items.map((item) => ({
+          company: item.company,
+          role: item.role,
+          location: item.location,
+          period: `${formatMonthToken(item.startDate)} — ${formatMonthToken(item.endDate)}`,
+          employmentType: formatEmploymentType(item.type),
+          isCurrent: item.endDate.trim().toLowerCase() === "present",
+          highlights: item.jobdesks,
+          tags: item.techStack,
+        }))
+      : DEFAULT_EXPERIENCES;
+
+  const educationItems: EducationItem[] =
+    experience?.educations && experience.educations.length > 0
+      ? experience.educations
+      : DEFAULT_EDUCATIONS;
+
+  const tabItems: {
+    value: TimelineTab;
+    label: string;
+    count: number;
+    Icon: typeof Briefcase;
+    meta: string;
+  }[] = [
+    {
+      value: "experience",
+      label: "Experience",
+      count: experienceItems.length,
+      Icon: Briefcase,
+      meta: experience?.experienceTabMeta || "2024 — Present",
+    },
+    {
+      value: "education",
+      label: "Education",
+      count: educationItems.length,
+      Icon: GraduationCap,
+      meta: experience?.educationTabMeta || "2021 — 2025",
+    },
+  ];
+
   const currentTabConfig =
-    TAB_ITEMS.find((tab) => tab.value === activeTab) ?? TAB_ITEMS[0];
+    tabItems.find((tab) => tab.value === activeTab) ?? tabItems[0];
 
   const handleTabChange = (nextValue: string) => {
     if (nextValue === "experience" || nextValue === "education") {
@@ -437,9 +500,9 @@ export default function ExperienceSection() {
         <ScrollReveal direction="up" className="w-full">
           <SectionTitle
             as="h2"
-            eyebrow="Background"
-            title="Experience & Education"
-            description="Production frontend roles paired with formal informatics studies"
+            eyebrow={header.eyebrow}
+            title={header.title}
+            description={header.description}
             meta={currentTabConfig.meta}
             action={
               <LayoutGroup id="career-timeline-tabs">
@@ -448,7 +511,7 @@ export default function ExperienceSection() {
                   aria-label="Filter background timeline"
                   className="w-full md:w-auto"
                 >
-                  {TAB_ITEMS.map(({ value, label, count, Icon }) => {
+                  {tabItems.map(({ value, label, count, Icon }) => {
                     const isActive = activeTab === value;
 
                     return (
@@ -524,7 +587,7 @@ export default function ExperienceSection() {
                   },
                 }}
               >
-                <ExperienceTimeline />
+                <ExperienceTimeline items={experienceItems} />
               </motion.div>
             </TabsContent>
           ) : (
@@ -548,7 +611,7 @@ export default function ExperienceSection() {
                   },
                 }}
               >
-                <EducationTimeline />
+                <EducationTimeline items={educationItems} />
               </motion.div>
             </TabsContent>
           )}

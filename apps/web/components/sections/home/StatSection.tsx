@@ -4,19 +4,23 @@ import LocationMapCard from "@/components/features/gridcard/LocationMapCard";
 import SkillGridCard from "@/components/features/gridcard/SkillGridCard";
 import WakatimeStat from "@/components/features/gridcard/WakatimeStat";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import type { CmsLandingPageData, CmsSkill } from "@/services/cms";
 
-type Props = {};
+type Props = {
+  skills?: CmsSkill[];
+  location?: CmsLandingPageData["experience"]["location"];
+};
 
-export default function StatSection({}: Props) {
+export default function StatSection({ skills, location }: Props) {
   return (
     <section className="flex flex-col items-center gap-5">
-      <div className="mx-auto grid w-full auto-cols-auto auto-rows-auto grid-cols-1 gap-5 sm:grid-cols-bento-sm md:grid-cols-bento-md lg:grid-cols-bento-lg">
+      <div className="sm:grid-cols-bento-sm md:grid-cols-bento-md lg:grid-cols-bento-lg mx-auto grid w-full auto-cols-auto auto-rows-auto grid-cols-1 gap-5">
         <ScrollReveal
           direction="up"
           delay={0}
           className="relative max-h-full sm:col-start-1 sm:col-end-4 sm:row-start-1 sm:row-end-3"
         >
-          <SkillGridCard />
+          <SkillGridCard skills={skills} />
         </ScrollReveal>
 
         <ScrollReveal
@@ -48,7 +52,7 @@ export default function StatSection({}: Props) {
           delay={0.18}
           className="relative h-[300px] sm:col-start-4 sm:col-end-6 sm:h-full sm:min-h-[300px]"
         >
-          <LocationMapCard />
+          <LocationMapCard location={location} />
         </ScrollReveal>
       </div>
     </section>

@@ -14,15 +14,18 @@ export default function ProjectCard({
   children,
 }: projectCardProps) {
   const thumbnail = (
-    <div className="relative aspect-video w-full overflow-hidden border-b border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-primary">
+    <div className="dark:bg-primary relative aspect-video w-full overflow-hidden border-b border-slate-200/80 bg-slate-100 dark:border-white/10">
       <ServeImage src={image} alt={title} />
     </div>
   );
 
   return (
-    <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 backdrop-blur-sm transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-slate-300 dark:border-white/10 dark:bg-primary/70 dark:hover:border-white/25">
+    <article className="group dark:bg-primary/70 flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 backdrop-blur-sm transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/25">
       {slug ? (
-        <Link href={`/projects/${slug}`} aria-label={`Read article for ${title}`}>
+        <Link
+          href={`/projects/${slug}`}
+          aria-label={`Read article for ${title}`}
+        >
           {thumbnail}
         </Link>
       ) : (
@@ -41,7 +44,7 @@ export default function ProjectCard({
           {slug ? (
             <Link
               href={`/projects/${slug}`}
-              className="inline-block text-lg font-medium tracking-[-0.015em] text-slate-900 transition-colors hover:text-accent_hover dark:text-white dark:hover:text-accent_primary"
+              className="hover:text-accent_hover dark:hover:text-accent_primary inline-block text-lg font-medium tracking-[-0.015em] text-slate-900 transition-colors dark:text-white"
             >
               {title}
             </Link>
@@ -63,7 +66,7 @@ export default function ProjectCard({
           {slug ? (
             <Link
               href={`/projects/${slug}`}
-              className="inline-flex items-center gap-1.5 text-accent_hover transition-colors hover:opacity-80 dark:text-accent_primary"
+              className="text-accent_hover dark:text-accent_primary inline-flex items-center gap-1.5 transition-colors hover:opacity-80"
             >
               <FileText size={15} strokeWidth={1.5} />
               Read article
@@ -73,7 +76,7 @@ export default function ProjectCard({
               href={visit}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-slate-800 transition-colors hover:text-accent_hover dark:text-slate-200 dark:hover:text-accent_primary"
+              className="hover:text-accent_hover dark:hover:text-accent_primary inline-flex items-center gap-1.5 text-slate-800 transition-colors dark:text-slate-200"
             >
               Visit site
               <ArrowUpRight size={15} strokeWidth={1.5} />
@@ -81,7 +84,7 @@ export default function ProjectCard({
           )}
 
           <div className="flex items-center gap-4">
-            {slug && (
+            {slug && visit && (
               <a
                 href={visit}
                 target="_blank"
@@ -92,15 +95,17 @@ export default function ProjectCard({
                 <ArrowUpRight size={14} strokeWidth={1.5} />
               </a>
             )}
-            <a
-              href={github}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-            >
-              <GithubIcon size={15} strokeWidth={1.5} />
-              Code
-            </a>
+            {github && (
+              <a
+                href={github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              >
+                <GithubIcon size={15} strokeWidth={1.5} />
+                Code
+              </a>
+            )}
           </div>
         </div>
       </div>

@@ -10,6 +10,7 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel";
+import { normalizeImageSrc } from "@/components/ui/ServeImage";
 import { cn } from "@/utils/utils";
 
 type ProjectArticleCarouselProps = {
@@ -24,7 +25,10 @@ export default function ProjectArticleCarousel({
   const [api, setApi] = useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const hasMultiple = images.length > 1;
+  const safeImages = images
+    .map((img) => normalizeImageSrc(img))
+    .filter((img): img is string => Boolean(img));
+  const hasMultiple = safeImages.length > 1;
 
   useEffect(() => {
     if (!api) return;
@@ -61,7 +65,7 @@ export default function ProjectArticleCarousel({
           {hasMultiple ? (
             <span className="font-firacode text-xs text-slate-400 tabular-nums">
               {String(activeIndex + 1).padStart(2, "0")} /{" "}
-              {String(images.length).padStart(2, "0")}
+              {String(safeImages.length).padStart(2, "0")}
             </span>
           ) : (
             <span className="hidden w-12 sm:block" aria-hidden="true" />
@@ -75,7 +79,7 @@ export default function ProjectArticleCarousel({
           className="group w-full"
         >
           <CarouselContent className="ml-0">
-            {images.map((src, index) => (
+            {safeImages.map((src, index) => (
               <CarouselItem key={`${src}-${index}`} className="pl-0">
                 <div className="bg-dark relative aspect-video w-full overflow-hidden">
                   <Image
@@ -83,6 +87,7 @@ export default function ProjectArticleCarousel({
                     alt={`${title} preview ${index + 1}`}
                     fill
                     priority={index === 0}
+                    unoptimized={src.endsWith(".svg")}
                     sizes="(max-width: 1024px) 100vw, 85vw"
                     className="object-cover object-top"
                   />
@@ -113,7 +118,7 @@ export default function ProjectArticleCarousel({
           aria-label={`${title} screenshots`}
           className="flex items-center justify-center gap-2.5 overflow-x-auto py-1"
         >
-          {images.map((src, index) => {
+          {safeImages.map((src, index) => {
             const isActive = index === activeIndex;
             return (
               <button
@@ -121,7 +126,7 @@ export default function ProjectArticleCarousel({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                aria-label={`View screenshot ${index + 1} of ${images.length}`}
+                aria-label={`View screenshot ${index + 1} of ${safeImages.length}`}
                 onClick={() => api?.scrollTo(index)}
                 className={cn(
                   "focus-visible:ring-accent_primary relative aspect-video w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg border bg-[#0c0d11] transition-[opacity,border-color,transform] duration-150 focus-visible:ring-2 focus-visible:outline-none sm:w-24",
@@ -134,6 +139,7 @@ export default function ProjectArticleCarousel({
                   src={src}
                   alt=""
                   fill
+                  unoptimized={src.endsWith(".svg")}
                   sizes="96px"
                   className="object-cover object-top"
                 />

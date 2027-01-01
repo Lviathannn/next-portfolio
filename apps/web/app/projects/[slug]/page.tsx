@@ -8,18 +8,18 @@ import Blob from "@/components/ui/Blob";
 import { GithubIcon } from "@/components/ui/BrandIcons";
 import { Button } from "@/components/ui/button";
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import {
-  getProjectArticleBySlug,
-  projectArticles,
-} from "@/constants/featuredProjects";
+import { getPublicProjectBySlug, getPublicProjects } from "@/services/cms";
 import { prepareArticleHtml } from "@/utils/articleHtml";
+
+export const revalidate = 60;
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return projectArticles.map((project) => ({
+export async function generateStaticParams() {
+  const projects = await getPublicProjects();
+  return projects.map((project) => ({
     slug: project.slug,
   }));
 }
@@ -28,7 +28,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectArticleBySlug(slug);
+  const project = await getPublicProjectBySlug(slug);
 
   if (!project) {
     return {
@@ -50,7 +50,7 @@ export async function generateMetadata({
 
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const project = getProjectArticleBySlug(slug);
+  const project = await getPublicProjectBySlug(slug);
 
   if (!project) {
     notFound();
@@ -96,38 +96,44 @@ export default async function ProjectDetailPage({ params }: PageProps) {
               {project.subtitle}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button
-                asChild
-                className="bg-accent_primary! hover:bg-accent_secondary! text-primary! h-11 rounded-lg px-6 text-[15px] font-medium transition-colors duration-150 active:scale-[0.98]"
-              >
-                <a
-                  href={project.demo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2"
-                >
-                  Visit live site
-                  <ArrowUpRight size={16} strokeWidth={1.75} />
-                </a>
-              </Button>
+            {(project.demo || project.gitHub) && (
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                {project.demo && (
+                  <Button
+                    asChild
+                    className="bg-accent_primary! hover:bg-accent_secondary! text-primary! h-11 rounded-lg px-6 text-[15px] font-medium transition-colors duration-150 active:scale-[0.98]"
+                  >
+                    <a
+                      href={project.demo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2"
+                    >
+                      Visit live site
+                      <ArrowUpRight size={16} strokeWidth={1.75} />
+                    </a>
+                  </Button>
+                )}
 
-              <Button
-                asChild
-                variant="outline"
-                className="h-11 rounded-lg border-slate-300 bg-transparent! px-6 text-[15px] font-medium text-slate-800 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-200/50! active:scale-[0.98] dark:border-white/15 dark:text-slate-200 dark:hover:border-white/30 dark:hover:bg-white/5! dark:hover:text-white"
-              >
-                <a
-                  href={project.gitHub}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2"
-                >
-                  <GithubIcon size={16} strokeWidth={1.5} />
-                  View source code
-                </a>
-              </Button>
-            </div>
+                {project.gitHub && (
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="h-11 rounded-lg border-slate-300 bg-transparent! px-6 text-[15px] font-medium text-slate-800 transition-colors duration-150 hover:border-slate-400 hover:bg-slate-200/50! active:scale-[0.98] dark:border-white/15 dark:text-slate-200 dark:hover:border-white/30 dark:hover:bg-white/5! dark:hover:text-white"
+                  >
+                    <a
+                      href={project.gitHub}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2"
+                    >
+                      <GithubIcon size={16} strokeWidth={1.5} />
+                      View source code
+                    </a>
+                  </Button>
+                )}
+              </div>
+            )}
           </header>
         </ScrollReveal>
 
@@ -162,14 +168,20 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 Live URL
               </dt>
               <dd className="truncate text-sm font-medium">
-                <a
-                  href={project.demo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-accent_hover dark:text-accent_primary underline-offset-4 hover:underline"
-                >
-                  {project.domain}
-                </a>
+                {project.demo ? (
+                  <a
+                    href={project.demo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-accent_hover dark:text-accent_primary underline-offset-4 hover:underline"
+                  >
+                    {project.domain}
+                  </a>
+                ) : (
+                  <span className="text-slate-400 dark:text-slate-500">
+                    Private
+                  </span>
+                )}
               </dd>
             </div>
           </dl>

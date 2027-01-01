@@ -1,25 +1,92 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { GridCard } from "@/components/features/gridcard/GridCard";
 import Blob from "@/components/ui/Blob";
+import { CmsIcon } from "@/components/ui/CmsIcon";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { Button } from "@/components/ui/button";
-import { socials } from "@/constants/dummy";
+import type { CmsLandingPageData } from "@/services/cms";
 
-const EMAIL = "work.asrul@gmail.com";
+const DEFAULT_CONTACT: CmsLandingPageData["contact"] = {
+  location: "West Java, Indonesia",
+  title: "Get in touch with Me",
+  description:
+    "For Next.js and TypeScript work, frontend engineering roles, or product collaborations, email is the fastest way to reach me.",
+  information: [
+    {
+      icon: "mail",
+      title: "Email",
+      value: "work.asrul@gmail.com",
+      url: "mailto:work.asrul@gmail.com",
+    },
+    {
+      icon: "message-circle",
+      title: "WhatsApp",
+      value: "+62 819-5280-1343",
+      url: "https://wa.me/6281952801343",
+    },
+    {
+      icon: "code-2",
+      title: "GitHub",
+      value: "Open profile",
+      url: "https://github.com/Lviathannn",
+    },
+    {
+      icon: "briefcase",
+      title: "LinkedIn",
+      value: "Open profile",
+      url: "https://www.linkedin.com/in/muhammadasrulrifaanwar/",
+    },
+    {
+      icon: "globe",
+      title: "Instagram",
+      value: "Open profile",
+      url: "https://www.instagram.com/lviathann/",
+    },
+  ],
+  button1: {
+    text: "Send an email",
+    variant: "default",
+    icon: "mail",
+    url: "mailto:work.asrul@gmail.com",
+  },
+  button2: {
+    text: "Copy email",
+    variant: "outline",
+    icon: "copy",
+    email: "work.asrul@gmail.com",
+  },
+};
 
-export default function ContactSection() {
+function renderAccentTitle(title: string) {
+  const words = title.trim().split(/\s+/);
+  if (words.length <= 1) return title;
+  const lastWord = words.pop();
+  return (
+    <>
+      {words.join(" ")} <span className="text-accent_primary">{lastWord}</span>
+    </>
+  );
+}
+
+type ContactSectionProps = {
+  contact?: CmsLandingPageData["contact"];
+};
+
+export default function ContactSection({ contact }: ContactSectionProps) {
+  const data = contact ?? DEFAULT_CONTACT;
+  const emailToCopy = data.button2?.email || "work.asrul@gmail.com";
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(EMAIL);
+      await navigator.clipboard.writeText(emailToCopy);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.location.href = `mailto:${EMAIL}`;
+      window.location.href = `mailto:${emailToCopy}`;
     }
   };
 
@@ -30,17 +97,15 @@ export default function ContactSection() {
           <div className="z-10 grid w-full grid-cols-1 gap-10 rounded-2xl p-6 text-white sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-14">
             <div className="flex flex-col items-start lg:col-span-7">
               <p className="font-firacode text-[13px] font-medium text-slate-400">
-                West Java, Indonesia
+                {data.location}
               </p>
 
               <h2 className="mt-4 text-3xl leading-[1.1] font-medium tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">
-                Get in touch with{" "}
-                <span className="text-accent_primary">Me</span>
+                {renderAccentTitle(data.title)}
               </h2>
 
               <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-slate-300">
-                For Next.js and TypeScript work, frontend engineering roles, or
-                product collaborations, email is the fastest way to reach me.
+                {data.description}
               </p>
 
               <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
@@ -49,11 +114,15 @@ export default function ContactSection() {
                   className="bg-accent_primary! hover:bg-accent_secondary! text-primary! h-11 w-full rounded-lg px-6 text-[15px] font-medium transition-colors duration-150 active:scale-[0.98] sm:w-auto"
                 >
                   <a
-                    href={`mailto:${EMAIL}`}
+                    href={data.button1.url}
                     className="inline-flex items-center justify-center gap-2"
                   >
-                    <Mail size={16} strokeWidth={1.75} />
-                    Send an email
+                    <CmsIcon
+                      name={data.button1.icon}
+                      size={16}
+                      strokeWidth={1.75}
+                    />
+                    {data.button1.text}
                   </a>
                 </Button>
 
@@ -74,8 +143,12 @@ export default function ContactSection() {
                     </>
                   ) : (
                     <>
-                      <Copy size={16} strokeWidth={1.5} />
-                      Copy email
+                      <CmsIcon
+                        name={data.button2.icon}
+                        size={16}
+                        strokeWidth={1.5}
+                      />
+                      {data.button2.text}
                     </>
                   )}
                 </Button>
@@ -84,66 +157,36 @@ export default function ContactSection() {
 
             <div className="lg:col-span-5">
               <ul>
-                <li>
-                  <a
-                    href={`mailto:${EMAIL}`}
-                    className="group flex items-center justify-between gap-4 py-3.5 text-sm transition-colors duration-150"
-                  >
-                    <span className="flex items-center gap-3 text-slate-400">
-                      <Mail size={16} strokeWidth={1.5} className="shrink-0" />
-                      Email
-                    </span>
-                    <span className="font-firacode group-hover:text-accent_primary text-[13px] text-slate-200 transition-colors">
-                      {EMAIL}
-                    </span>
-                  </a>
-                </li>
-
-                <li>
-                  <a
-                    href="https://wa.me/6281952801343"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex items-center justify-between gap-4 py-3.5 text-sm transition-colors duration-150"
-                  >
-                    <span className="flex items-center gap-3 text-slate-400">
-                      <MessageCircle
-                        size={16}
-                        strokeWidth={1.5}
-                        className="shrink-0"
-                      />
-                      WhatsApp
-                    </span>
-                    <span className="font-firacode group-hover:text-accent_primary inline-flex items-center gap-1.5 text-[13px] text-slate-200 transition-colors">
-                      +62 819-5280-1343
-                      <ArrowUpRight size={14} strokeWidth={1.5} />
-                    </span>
-                  </a>
-                </li>
-
-                {socials.map((social) => (
-                  <li key={social.name}>
-                    <a
-                      href={social.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group flex items-center justify-between gap-4 py-3.5 text-sm transition-colors duration-150"
-                    >
-                      <span className="flex items-center gap-3 text-slate-400">
-                        <social.Icon
-                          size={16}
-                          strokeWidth={1.5}
-                          className="shrink-0"
-                        />
-                        {social.name}
-                      </span>
-                      <span className="group-hover:text-accent_primary inline-flex items-center gap-1.5 text-slate-200 transition-colors">
-                        Open profile
-                        <ArrowUpRight size={14} strokeWidth={1.5} />
-                      </span>
-                    </a>
-                  </li>
-                ))}
+                {data.information.map((item, idx) => {
+                  const isExternal = item.url.startsWith("http");
+                  const isMail = item.url.startsWith("mailto:");
+                  return (
+                    <li key={`${item.title}-${idx}`}>
+                      <a
+                        href={item.url}
+                        target={isExternal ? "_blank" : undefined}
+                        rel={isExternal ? "noreferrer" : undefined}
+                        className="group flex items-center justify-between gap-4 py-3.5 text-sm transition-colors duration-150"
+                      >
+                        <span className="flex items-center gap-3 text-slate-400">
+                          <CmsIcon
+                            name={item.icon}
+                            size={16}
+                            strokeWidth={1.5}
+                            className="shrink-0"
+                          />
+                          {item.title}
+                        </span>
+                        <span className="font-firacode group-hover:text-accent_primary inline-flex items-center gap-1.5 text-[13px] text-slate-200 transition-colors">
+                          {item.value || item.url}
+                          {!isMail && (
+                            <ArrowUpRight size={14} strokeWidth={1.5} />
+                          )}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
