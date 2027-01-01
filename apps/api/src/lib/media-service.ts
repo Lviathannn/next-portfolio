@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { db, schema, type MediaRecord } from "@portfolio/db";
-import { isCloudinaryConfigured, uploadBufferToCloudinary } from "./cloudinary";
+import { isS3Configured, uploadBufferToS3 } from "./s3";
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -60,9 +60,9 @@ export async function uploadAndPersistMedia(params: {
   folder?: string;
   alt?: string;
 }): Promise<MediaRecord> {
-  if (!isCloudinaryConfigured()) {
+  if (!isS3Configured()) {
     throw new MediaUploadError(
-      "Cloudinary is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to apps/api/.env.",
+      "S3 storage (RustFS) is not configured. Add S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, and S3_BUCKET to apps/api/.env.",
       503,
     );
   }
@@ -71,26 +71,28 @@ export async function uploadAndPersistMedia(params: {
   const arrayBuffer = await params.file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
 
-  const uploaded = await uploadBufferToCloudinary({
+  const uploaded = await uploadBufferToS3({
     buffer,
     filename: params.file.name,
+    contentType:
+      params.file.type ||
+      (isPdf ? "application/pdf" : "application/octet-stream"),
     folder: params.folder,
-    resourceType: isPdf ? "raw" : "image",
   });
 
   const [created] = await db
     .insert(schema.media)
     .values({
       id: crypto.randomUUID(),
-      publicId: uploaded.public_id,
-      url: uploaded.secure_url,
+      publicId: uploaded.key,
+      url: uploaded.url,
       filename: params.file.name,
-      folder: uploaded.asset_folder || uploaded.folder || "portfolio-cms",
+      folder: uploaded.folder,
       resourceType: isPdf ? "raw" : "image",
       format: uploaded.format || (isPdf ? "pdf" : null),
-      bytes: uploaded.bytes ?? params.file.size,
-      width: uploaded.width ?? null,
-      height: uploaded.height ?? null,
+      bytes: uploaded.bytes,
+      width: null,
+      height: null,
       alt: params.alt?.trim() ? params.alt.trim() : null,
     })
     .returning();
@@ -208,7 +210,7 @@ export async function processMultipartFormPayload<
     const fieldPath = key.slice(FILE_FIELD_PREFIX.length).trim();
     if (!fieldPath) continue;
 
-    // Validate all files upfront before touching Cloudinary
+    // Validate all files upfront before touching S3 storage
     validateUploadFile(entry);
 
     pendingUploads.push({
@@ -224,9 +226,9 @@ export async function processMultipartFormPayload<
     return { payload, uploadedMedia: [] };
   }
 
-  if (!isCloudinaryConfigured()) {
+  if (!isS3Configured()) {
     throw new MediaUploadError(
-      "Cloudinary is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to apps/api/.env.",
+      "S3 storage (RustFS) is not configured. Add S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, and S3_BUCKET to apps/api/.env.",
       503,
     );
   }

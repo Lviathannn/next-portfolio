@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+const booleanStringSchema = z
+  .union([z.boolean(), z.string()])
+  .default(true)
+  .transform((val) => {
+    if (typeof val === "boolean") return val;
+    return val.trim().toLowerCase() !== "false";
+  });
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -22,10 +30,14 @@ const envSchema = z.object({
     .string()
     .min(1)
     .default("Asrul CMS <onboarding@resend.dev>"),
-  CLOUDINARY_CLOUD_NAME: z.string().optional(),
-  CLOUDINARY_API_KEY: z.string().optional(),
-  CLOUDINARY_API_SECRET: z.string().optional(),
-  CLOUDINARY_FOLDER: z.string().min(1).default("portfolio-cms"),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().min(1).default("us-east-1"),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  S3_BUCKET: z.string().optional(),
+  S3_PUBLIC_URL: z.string().optional(),
+  S3_FORCE_PATH_STYLE: booleanStringSchema,
+  S3_PREFIX: z.string().default(""),
   ADMIN_NAME: z.string().optional(),
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(8).optional(),

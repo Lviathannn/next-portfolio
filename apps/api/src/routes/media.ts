@@ -2,10 +2,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { db, desc, eq, schema } from "@portfolio/db";
 import { z } from "zod";
-import {
-  deleteFromCloudinary,
-  isCloudinaryConfigured,
-} from "../lib/cloudinary";
+import { deleteFromS3, isS3Configured } from "../lib/s3";
 import { MediaUploadError, uploadAndPersistMedia } from "../lib/media-service";
 import { requireAuth, type AppVariables } from "../middleware/auth";
 
@@ -34,7 +31,7 @@ mediaRoutes.get("/", async (c) => {
 
   return c.json({
     data: rows,
-    configured: isCloudinaryConfigured(),
+    configured: isS3Configured(),
   });
 });
 
@@ -98,12 +95,8 @@ mediaRoutes.delete("/:id", async (c) => {
     return c.json({ error: "Media item not found" }, 404);
   }
 
-  if (isCloudinaryConfigured()) {
-    const resourceType =
-      existing.resourceType === "raw" || existing.resourceType === "video"
-        ? existing.resourceType
-        : "image";
-    await deleteFromCloudinary(existing.publicId, resourceType);
+  if (isS3Configured()) {
+    await deleteFromS3(existing.publicId);
   }
 
   await db.delete(schema.media).where(eq(schema.media.id, id));

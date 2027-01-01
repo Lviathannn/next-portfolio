@@ -4,17 +4,29 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { db, eq, schema } from "@portfolio/db";
 import {
-  cloudinary,
-  isCloudinaryConfigured,
+  ensureS3BucketExists,
+  isS3Configured,
   sanitizeFolder,
-} from "../lib/cloudinary";
+  uploadBufferToS3,
+} from "../lib/s3";
 
 const FORCE = process.argv.includes("--force");
 const WEB_PUBLIC_DIR = path.resolve(process.cwd(), "../web/public");
 
+const MIME_BY_EXT: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+  ".avif": "image/avif",
+  ".pdf": "application/pdf",
+};
+
 const assetUrlCache = new Map<string, string>();
 
-async function resolveCloudinaryAsset(
+async function resolveS3Asset(
   localPath: string,
   folder: string,
 ): Promise<string> {
@@ -26,9 +38,9 @@ async function resolveCloudinaryAsset(
   const cached = assetUrlCache.get(cacheKey);
   if (cached) return cached;
 
-  if (!isCloudinaryConfigured()) {
+  if (!isS3Configured()) {
     throw new Error(
-      "Cloudinary is not configured in apps/api/.env. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET before seeding media.",
+      "S3 storage (RustFS) is not configured in apps/api/.env. Set S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, and S3_BUCKET before seeding media.",
     );
   }
 
@@ -37,58 +49,38 @@ async function resolveCloudinaryAsset(
   const filename = path.basename(absPath);
   const ext = path.extname(filename).toLowerCase();
   const isPdf = ext === ".pdf";
+  const contentType = MIME_BY_EXT[ext] ?? "application/octet-stream";
   const baseName = filename
     .replace(/\.[^.]+$/, "")
     .replace(/[^a-zA-Z0-9_-]/g, "-")
     .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "")
     .toLowerCase();
 
   const targetFolder = sanitizeFolder(folder);
-  const deterministicPublicId = `${targetFolder}/${baseName}`;
+  const deterministicKey = `${targetFolder}/${baseName}${ext}`;
 
-  // Reuse already-seeded asset in media table to keep seeding idempotent
-  const [existingMedia] = await db
-    .select()
-    .from(schema.media)
-    .where(eq(schema.media.publicId, deterministicPublicId))
-    .limit(1);
+  // Reuse already-seeded asset in media table unless --force re-uploads
+  if (!FORCE) {
+    const [existingMedia] = await db
+      .select()
+      .from(schema.media)
+      .where(eq(schema.media.publicId, deterministicKey))
+      .limit(1);
 
-  if (existingMedia?.url) {
-    assetUrlCache.set(cacheKey, existingMedia.url);
-    return existingMedia.url;
+    if (existingMedia?.url) {
+      assetUrlCache.set(cacheKey, existingMedia.url);
+      return existingMedia.url;
+    }
   }
 
   const buffer = await fs.readFile(absPath);
-
-  const uploaded = await new Promise<{
-    public_id: string;
-    secure_url: string;
-    asset_folder?: string;
-    folder?: string;
-    format?: string;
-    bytes?: number;
-    width?: number;
-    height?: number;
-  }>((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder: targetFolder,
-        public_id: baseName,
-        resource_type: isPdf ? "raw" : "image",
-        overwrite: true,
-        unique_filename: false,
-      },
-      (error, result) => {
-        if (error || !result) {
-          reject(
-            error ?? new Error(`Cloudinary upload failed for ${filename}`),
-          );
-          return;
-        }
-        resolve(result);
-      },
-    );
-    stream.end(buffer);
+  const uploaded = await uploadBufferToS3({
+    buffer,
+    filename,
+    contentType,
+    folder,
+    deterministicKeyName: baseName,
   });
 
   const now = new Date();
@@ -96,15 +88,15 @@ async function resolveCloudinaryAsset(
     .insert(schema.media)
     .values({
       id: crypto.randomUUID(),
-      publicId: uploaded.public_id,
-      url: uploaded.secure_url,
+      publicId: uploaded.key,
+      url: uploaded.url,
       filename,
-      folder: uploaded.asset_folder || uploaded.folder || targetFolder,
+      folder: uploaded.folder,
       resourceType: isPdf ? "raw" : "image",
-      format: uploaded.format || (isPdf ? "pdf" : ext.replace(".", "") || null),
-      bytes: uploaded.bytes ?? buffer.byteLength,
-      width: uploaded.width ?? null,
-      height: uploaded.height ?? null,
+      format: uploaded.format || (isPdf ? "pdf" : null),
+      bytes: uploaded.bytes,
+      width: null,
+      height: null,
       alt: baseName,
       createdAt: now,
       updatedAt: now,
@@ -112,17 +104,15 @@ async function resolveCloudinaryAsset(
     .onConflictDoUpdate({
       target: schema.media.publicId,
       set: {
-        url: uploaded.secure_url,
-        bytes: uploaded.bytes ?? buffer.byteLength,
-        width: uploaded.width ?? null,
-        height: uploaded.height ?? null,
+        url: uploaded.url,
+        bytes: uploaded.bytes,
         updatedAt: now,
       },
     });
 
-  console.log(`  Uploaded to Cloudinary: ${relPath} -> ${uploaded.secure_url}`);
-  assetUrlCache.set(cacheKey, uploaded.secure_url);
-  return uploaded.secure_url;
+  console.log(`  Uploaded to S3 (RustFS): ${relPath} -> ${uploaded.url}`);
+  assetUrlCache.set(cacheKey, uploaded.url);
+  return uploaded.url;
 }
 
 const DEFAULT_LANDING_PAGE = {
@@ -1025,14 +1015,15 @@ const DEFAULT_TERMINAL_COMMANDS = [
 async function seedContent() {
   const now = new Date();
 
-  console.log("Resolving & uploading seed assets to Cloudinary...");
+  console.log("Ensuring RustFS/S3 bucket exists & uploading seed assets...");
+  await ensureS3BucketExists({ publicRead: true });
 
   // Resolve landing page media (portrait & CV)
-  const aboutImageUrl = await resolveCloudinaryAsset(
+  const aboutImageUrl = await resolveS3Asset(
     DEFAULT_LANDING_PAGE.about.image,
     "about",
   );
-  const aboutCvUrl = await resolveCloudinaryAsset(
+  const aboutCvUrl = await resolveS3Asset(
     DEFAULT_LANDING_PAGE.about.cv,
     "documents",
   );
@@ -1073,7 +1064,7 @@ async function seedContent() {
 
   // 2. Seed Skills
   for (const skill of DEFAULT_SKILLS) {
-    const cloudImage = await resolveCloudinaryAsset(skill.image, "skills");
+    const cloudImage = await resolveS3Asset(skill.image, "skills");
     if (FORCE) {
       await db
         .insert(schema.skills)
@@ -1100,7 +1091,7 @@ async function seedContent() {
   // 3. Seed Projects
   for (const project of DEFAULT_PROJECTS) {
     const cloudImages = await Promise.all(
-      project.images.map((img) => resolveCloudinaryAsset(img, "projects")),
+      project.images.map((img) => resolveS3Asset(img, "projects")),
     );
     const cloudThumbnail = cloudImages[0] ?? null;
 
