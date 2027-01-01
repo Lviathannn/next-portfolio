@@ -2,6 +2,7 @@ export type SkillType = "Language" | "Libraries" | "Tools";
 
 export type SkillRecord = {
   id: string;
+  slug?: string;
   name: string;
   type: SkillType;
   image: string;

@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageLoadingSkeleton } from "@/components/layout/LoadingScreen";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
@@ -118,7 +119,7 @@ function filterCommands(
 }
 
 export function TerminalWorkspace() {
-  const { data: commands = [] } = useTerminalCommandsQuery();
+  const { data: commands = [], isPending } = useTerminalCommandsQuery();
   const toggleMutation = useToggleTerminalCommandMutation();
   const deleteMutation = useDeleteTerminalCommandMutation();
 
@@ -220,6 +221,10 @@ export function TerminalWorkspace() {
       },
     });
   };
+
+  if (isPending) {
+    return <PageLoadingSkeleton />;
+  }
 
   const activeCount = commands.filter((c) => c.enabled).length;
 

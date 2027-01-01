@@ -1,7 +1,9 @@
+import { useMemo } from "react";
 import { useFormikContext } from "formik";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { FormFieldInput, FormFieldMultiSelect } from "@/components/form";
 import { PROJECT_CATALOG_OPTIONS } from "@/constants/catalog";
+import { useProjectsQuery } from "@/features/projects/projects-store";
 import type { LandingPageFormValues } from "../schemas";
 import { SectionHeaderFields } from "./SectionHeaderFields";
 import { SectionRow } from "./SectionRow";
@@ -12,14 +14,22 @@ type FeaturedProjectTabProps = {
 
 export function FeaturedProjectTab({ isEditing }: FeaturedProjectTabProps) {
   const { values, setFieldValue } = useFormikContext<LandingPageFormValues>();
+  const { data: projects } = useProjectsQuery();
   const disabled = !isEditing;
+
+  const projectOptions = useMemo(() => {
+    if (!projects || projects.length === 0) return PROJECT_CATALOG_OPTIONS;
+    return projects.map((project) => ({
+      value: project.slug,
+      label: project.title,
+      meta: project.category,
+    }));
+  }, [projects]);
 
   const slugs = values.featuredProject.projectSlugs;
   const selectedProjects = slugs
-    .map((slug) => PROJECT_CATALOG_OPTIONS.find((opt) => opt.value === slug))
-    .filter((opt): opt is (typeof PROJECT_CATALOG_OPTIONS)[number] =>
-      Boolean(opt),
-    );
+    .map((slug) => projectOptions.find((opt) => opt.value === slug))
+    .filter((opt): opt is (typeof projectOptions)[number] => Boolean(opt));
 
   const moveItem = (fromIndex: number, toIndex: number) => {
     if (toIndex < 0 || toIndex >= slugs.length) return;
@@ -77,7 +87,7 @@ export function FeaturedProjectTab({ isEditing }: FeaturedProjectTabProps) {
           name="featuredProject.projectSlugs"
           label="Featured Project"
           placeholder="Select projects from Projects page..."
-          options={PROJECT_CATALOG_OPTIONS}
+          options={projectOptions}
           disabled={disabled}
         />
 

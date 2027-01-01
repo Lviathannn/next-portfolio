@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { FieldArray, useFormikContext } from "formik";
 import { Plus, Trash2 } from "lucide-react";
 import {
@@ -14,6 +15,7 @@ import {
   SKILL_CATALOG_OPTIONS,
   TECH_STACK_SUGGESTIONS,
 } from "@/constants/catalog";
+import { useSkillsQuery } from "@/features/skills/skills-store";
 import type { LandingPageFormValues } from "../schemas";
 import { SectionHeaderFields } from "./SectionHeaderFields";
 import { SectionRow } from "./SectionRow";
@@ -24,7 +26,17 @@ type ExperienceTabProps = {
 
 export function ExperienceTab({ isEditing }: ExperienceTabProps) {
   const { values } = useFormikContext<LandingPageFormValues>();
+  const { data: skills } = useSkillsQuery();
   const disabled = !isEditing;
+
+  const skillOptions = useMemo(() => {
+    if (!skills || skills.length === 0) return SKILL_CATALOG_OPTIONS;
+    return skills.map((skill) => ({
+      value: skill.slug ?? skill.id,
+      label: skill.name,
+      meta: skill.type,
+    }));
+  }, [skills]);
 
   return (
     <div className="divide-y divide-white/[0.07]">
@@ -363,7 +375,7 @@ export function ExperienceTab({ isEditing }: ExperienceTabProps) {
           name="experience.skillsSet"
           label="Skills"
           placeholder="Select skills from Skills page..."
-          options={SKILL_CATALOG_OPTIONS}
+          options={skillOptions}
           disabled={disabled}
         />
       </SectionRow>

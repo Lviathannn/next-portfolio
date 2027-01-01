@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageLoadingSkeleton } from "@/components/layout/LoadingScreen";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
@@ -56,7 +57,7 @@ function filterSkills(
 }
 
 export function SkillsWorkspace() {
-  const { data: skills = [] } = useSkillsQuery();
+  const { data: skills = [], isPending } = useSkillsQuery();
   const deleteMutation = useDeleteSkillMutation();
 
   const [search, setSearch] = useState("");
@@ -135,6 +136,10 @@ export function SkillsWorkspace() {
       },
     });
   };
+
+  if (isPending) {
+    return <PageLoadingSkeleton />;
+  }
 
   return (
     <section className="space-y-6">

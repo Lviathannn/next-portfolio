@@ -20,6 +20,7 @@ import {
   FormFieldTextarea,
   FormFieldWysiwyg,
 } from "@/components/form";
+import { PageLoadingSkeleton } from "@/components/layout/LoadingScreen";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { TECH_STACK_SUGGESTIONS } from "@/constants/catalog";
@@ -48,7 +49,7 @@ const CATEGORY_SELECT_OPTIONS = PROJECT_CATEGORIES.map((category) => ({
 
 export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
   const navigate = useNavigate();
-  const { data: projects = [] } = useProjectsQuery();
+  const { data: projects = [], isPending } = useProjectsQuery();
   const createMutation = useCreateProjectMutation();
   const updateMutation = useUpdateProjectMutation();
 
@@ -80,6 +81,10 @@ export function ProjectFormPage({ mode, slug }: ProjectFormPageProps) {
 
     return defaultProjectFormValues;
   }, [mode, existingProject]);
+
+  if (mode === "edit" && isPending) {
+    return <PageLoadingSkeleton />;
+  }
 
   if (mode === "edit" && !existingProject) {
     return (

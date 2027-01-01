@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageLoadingSkeleton } from "@/components/layout/LoadingScreen";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
@@ -249,7 +250,7 @@ function filterProjectList(
 }
 
 export function ProjectsWorkspace() {
-  const { data: projects = [] } = useProjectsQuery();
+  const { data: projects = [], isPending } = useProjectsQuery();
   const deleteProjectMutation = useDeleteProjectMutation();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -392,6 +393,10 @@ export function ProjectsWorkspace() {
       },
     });
   };
+
+  if (isPending) {
+    return <PageLoadingSkeleton />;
+  }
 
   return (
     <section className="space-y-6">

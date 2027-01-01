@@ -1,27 +1,35 @@
+import { AxiosError } from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { buildMultipartFormData } from "@/lib/form-data";
-import { MOCK_SKILLS } from "./mock-skills";
+import type { MediaItem } from "@/lib/media-api";
 import type { SkillFormValues } from "./schemas";
 import type { SkillRecord } from "./types";
 
 export const SKILLS_QUERY_KEY = ["skills"] as const;
 
-let inMemorySkills: SkillRecord[] = [...MOCK_SKILLS];
+function extractApiError(error: unknown, fallback: string): Error {
+  if (error instanceof AxiosError) {
+    const message =
+      (error.response?.data as { error?: string } | undefined)?.error ??
+      error.message;
+    return new Error(message || fallback);
+  }
+  return error instanceof Error ? error : new Error(fallback);
+}
 
 export function useSkillsQuery() {
   return useQuery<SkillRecord[]>({
     queryKey: SKILLS_QUERY_KEY,
-    queryFn: async () => inMemorySkills,
-    initialData: () => inMemorySkills,
-    staleTime: Infinity,
+    queryFn: async () => {
+      try {
+        const { data } = await api.get<{ data: SkillRecord[] }>("/api/skills");
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to load skills");
+      }
+    },
   });
-}
-
-function resolveSkillImage(value: string | File): string {
-  if (value instanceof File) {
-    return URL.createObjectURL(value);
-  }
-  return value.trim();
 }
 
 export function useCreateSkillMutation() {
@@ -29,25 +37,29 @@ export function useCreateSkillMutation() {
 
   return useMutation({
     mutationFn: async (values: SkillFormValues): Promise<SkillRecord> => {
-      // Builds FormData with changed image File ready for backend POST /api/skills
-      buildMultipartFormData(values, {
-        folders: { image: "skills" },
-      });
+      try {
+        const { formData } = buildMultipartFormData(values, {
+          folders: { image: "skills" },
+        });
 
-      const created: SkillRecord = {
-        id: `skill-${Date.now()}`,
-        name: values.name.trim(),
-        type: values.type,
-        image: resolveSkillImage(values.image),
-        updatedAt: new Date().toISOString().slice(0, 10),
-      };
+        const { data } = await api.post<{
+          data: SkillRecord;
+          uploadedMedia: MediaItem[];
+        }>("/api/skills", formData);
 
-      inMemorySkills = [created, ...inMemorySkills];
-      return created;
+        if (data.uploadedMedia.length > 0) {
+          await queryClient.invalidateQueries({ queryKey: ["media"] });
+        }
+
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to create skill");
+      }
     },
-    onSuccess: () => {
-      queryClient.setQueryData<SkillRecord[]>(SKILLS_QUERY_KEY, [
-        ...inMemorySkills,
+    onSuccess: (created) => {
+      queryClient.setQueryData<SkillRecord[]>(SKILLS_QUERY_KEY, (prev) => [
+        created,
+        ...(prev ?? []),
       ]);
     },
   });
@@ -63,33 +75,29 @@ export function useUpdateSkillMutation() {
     }): Promise<SkillRecord> => {
       const { id, values } = params;
 
-      // Builds FormData with changed image File ready for backend PUT /api/skills/:id
-      buildMultipartFormData(values, {
-        folders: { image: "skills" },
-      });
+      try {
+        const { formData } = buildMultipartFormData(values, {
+          folders: { image: "skills" },
+        });
 
-      const existing = inMemorySkills.find((item) => item.id === id);
-      if (!existing) {
-        throw new Error("Skill not found");
+        const { data } = await api.put<{
+          data: SkillRecord;
+          uploadedMedia: MediaItem[];
+        }>(`/api/skills/${encodeURIComponent(id)}`, formData);
+
+        if (data.uploadedMedia.length > 0) {
+          await queryClient.invalidateQueries({ queryKey: ["media"] });
+        }
+
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to update skill");
       }
-
-      const updated: SkillRecord = {
-        ...existing,
-        name: values.name.trim(),
-        type: values.type,
-        image: resolveSkillImage(values.image),
-        updatedAt: new Date().toISOString().slice(0, 10),
-      };
-
-      inMemorySkills = inMemorySkills.map((item) =>
-        item.id === id ? updated : item,
-      );
-      return updated;
     },
-    onSuccess: () => {
-      queryClient.setQueryData<SkillRecord[]>(SKILLS_QUERY_KEY, [
-        ...inMemorySkills,
-      ]);
+    onSuccess: (updated) => {
+      queryClient.setQueryData<SkillRecord[]>(SKILLS_QUERY_KEY, (prev) =>
+        (prev ?? []).map((item) => (item.id === updated.id ? updated : item)),
+      );
     },
   });
 }
@@ -99,13 +107,17 @@ export function useDeleteSkillMutation() {
 
   return useMutation({
     mutationFn: async (id: string): Promise<string> => {
-      inMemorySkills = inMemorySkills.filter((item) => item.id !== id);
-      return id;
+      try {
+        await api.delete(`/api/skills/${encodeURIComponent(id)}`);
+        return id;
+      } catch (error) {
+        throw extractApiError(error, "Failed to delete skill");
+      }
     },
-    onSuccess: () => {
-      queryClient.setQueryData<SkillRecord[]>(SKILLS_QUERY_KEY, [
-        ...inMemorySkills,
-      ]);
+    onSuccess: (deletedId) => {
+      queryClient.setQueryData<SkillRecord[]>(SKILLS_QUERY_KEY, (prev) =>
+        (prev ?? []).filter((item) => item.id !== deletedId),
+      );
     },
   });
 }

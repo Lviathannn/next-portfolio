@@ -18,6 +18,7 @@ import {
   FormFieldSelect,
   FormFieldWysiwyg,
 } from "@/components/form";
+import { PageLoadingSkeleton } from "@/components/layout/LoadingScreen";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { validateWithZod } from "@/lib/formik-zod";
@@ -45,7 +46,7 @@ export function TerminalCommandFormPage({
   id,
 }: TerminalCommandFormPageProps) {
   const navigate = useNavigate();
-  const { data: commands = [] } = useTerminalCommandsQuery();
+  const { data: commands = [], isPending } = useTerminalCommandsQuery();
   const createMutation = useCreateTerminalCommandMutation();
   const updateMutation = useUpdateTerminalCommandMutation();
 
@@ -90,6 +91,10 @@ export function TerminalCommandFormPage({
 
     return defaultTerminalCommandValues;
   }, [mode, existing]);
+
+  if (mode === "edit" && isPending) {
+    return <PageLoadingSkeleton />;
+  }
 
   if (mode === "edit" && !existing) {
     return (

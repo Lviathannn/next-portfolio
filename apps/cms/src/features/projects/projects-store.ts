@@ -1,38 +1,23 @@
+import { AxiosError } from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { buildMultipartFormData } from "@/lib/form-data";
-import { MOCK_PROJECTS } from "./mock-projects";
-import { createProjectSlug, type ProjectFormValues } from "./schemas";
+import type { MediaItem } from "@/lib/media-api";
+import type { ProjectFormValues } from "./schemas";
 import type { ProjectRecord } from "./types";
 
 export const PROJECTS_QUERY_KEY = ["projects"] as const;
 
-let inMemoryProjects: ProjectRecord[] = [...MOCK_PROJECTS];
+let cachedProjects: ProjectRecord[] = [];
 
-export function useProjectsQuery() {
-  return useQuery<ProjectRecord[]>({
-    queryKey: PROJECTS_QUERY_KEY,
-    queryFn: async () => inMemoryProjects,
-    initialData: () => inMemoryProjects,
-    staleTime: Infinity,
-  });
-}
-
-export function getProjectBySlugSync(slug: string): ProjectRecord | undefined {
-  return inMemoryProjects.find((project) => project.slug === slug);
-}
-
-function resolvePreviewImages(items: Array<string | File>): string[] {
-  return items
-    .map((value) => {
-      if (value instanceof File) {
-        return URL.createObjectURL(value);
-      }
-      if (typeof value === "string" && value.trim().length > 0) {
-        return value.trim();
-      }
-      return null;
-    })
-    .filter((url): url is string => Boolean(url));
+function extractApiError(error: unknown, fallback: string): Error {
+  if (error instanceof AxiosError) {
+    const message =
+      (error.response?.data as { error?: string } | undefined)?.error ??
+      error.message;
+    return new Error(message || fallback);
+  }
+  return error instanceof Error ? error : new Error(fallback);
 }
 
 function buildProjectImageFolders(count: number): Record<string, string> {
@@ -43,55 +28,57 @@ function buildProjectImageFolders(count: number): Record<string, string> {
   return folders;
 }
 
+export function useProjectsQuery() {
+  return useQuery<ProjectRecord[]>({
+    queryKey: PROJECTS_QUERY_KEY,
+    queryFn: async () => {
+      try {
+        const { data } = await api.get<{ data: ProjectRecord[] }>(
+          "/api/projects",
+        );
+        cachedProjects = data.data;
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to load projects");
+      }
+    },
+  });
+}
+
+export function getProjectBySlugSync(slug: string): ProjectRecord | undefined {
+  return cachedProjects.find((project) => project.slug === slug);
+}
+
 export function useCreateProjectMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (values: ProjectFormValues): Promise<ProjectRecord> => {
-      // Builds FormData with changed image Files ready for backend POST /api/projects
-      buildMultipartFormData(values, {
-        folders: buildProjectImageFolders(values.images.length),
-      });
+      try {
+        const { formData } = buildMultipartFormData(values, {
+          folders: buildProjectImageFolders(values.images.length),
+        });
 
-      const baseSlug =
-        createProjectSlug(values.title) || `project-${Date.now()}`;
-      const existingSlugs = new Set(inMemoryProjects.map((item) => item.slug));
-      let uniqueSlug = baseSlug;
-      let counter = 2;
-      while (existingSlugs.has(uniqueSlug)) {
-        uniqueSlug = `${baseSlug}-${counter}`;
-        counter += 1;
+        const { data } = await api.post<{
+          data: ProjectRecord;
+          uploadedMedia: MediaItem[];
+        }>("/api/projects", formData);
+
+        if (data.uploadedMedia.length > 0) {
+          await queryClient.invalidateQueries({ queryKey: ["media"] });
+        }
+
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to create project");
       }
-
-      const resolvedImages = resolvePreviewImages(values.images);
-
-      const created: ProjectRecord = {
-        id: `proj-${Date.now()}`,
-        slug: uniqueSlug,
-        title: values.title.trim(),
-        subtitle: values.subtitle.trim(),
-        description: values.description.trim(),
-        thumbnail: resolvedImages[0] ?? null,
-        images: resolvedImages,
-        url: values.url.trim() || null,
-        repoUrl: values.repoUrl.trim() || null,
-        techStack: values.techStack,
-        category: values.category,
-        year: values.year.trim(),
-        role: values.role.trim(),
-        readTime: values.readTime.trim(),
-        contentHtml: values.contentHtml,
-        updatedAt: new Date().toISOString().slice(0, 10),
-      };
-
-      inMemoryProjects = [created, ...inMemoryProjects];
-      return created;
     },
     onSuccess: (created) => {
-      queryClient.setQueryData<ProjectRecord[]>(PROJECTS_QUERY_KEY, [
-        ...inMemoryProjects,
-      ]);
-      return created;
+      queryClient.setQueryData<ProjectRecord[]>(PROJECTS_QUERY_KEY, (prev) => {
+        const next = [created, ...(prev ?? [])];
+        cachedProjects = next;
+        return next;
+      });
     },
   });
 }
@@ -106,45 +93,33 @@ export function useUpdateProjectMutation() {
     }): Promise<ProjectRecord> => {
       const { slug, values } = params;
 
-      // Builds FormData with changed image Files ready for backend PUT /api/projects/:slug
-      buildMultipartFormData(values, {
-        folders: buildProjectImageFolders(values.images.length),
-      });
+      try {
+        const { formData } = buildMultipartFormData(values, {
+          folders: buildProjectImageFolders(values.images.length),
+        });
 
-      const existing = inMemoryProjects.find((item) => item.slug === slug);
-      if (!existing) {
-        throw new Error("Project not found");
+        const { data } = await api.put<{
+          data: ProjectRecord;
+          uploadedMedia: MediaItem[];
+        }>(`/api/projects/${encodeURIComponent(slug)}`, formData);
+
+        if (data.uploadedMedia.length > 0) {
+          await queryClient.invalidateQueries({ queryKey: ["media"] });
+        }
+
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to update project");
       }
-
-      const resolvedImages = resolvePreviewImages(values.images);
-
-      const updated: ProjectRecord = {
-        ...existing,
-        title: values.title.trim(),
-        subtitle: values.subtitle.trim(),
-        description: values.description.trim(),
-        thumbnail: resolvedImages[0] ?? null,
-        images: resolvedImages,
-        url: values.url.trim() || null,
-        repoUrl: values.repoUrl.trim() || null,
-        techStack: values.techStack,
-        category: values.category,
-        year: values.year.trim(),
-        role: values.role.trim(),
-        readTime: values.readTime.trim(),
-        contentHtml: values.contentHtml,
-        updatedAt: new Date().toISOString().slice(0, 10),
-      };
-
-      inMemoryProjects = inMemoryProjects.map((item) =>
-        item.slug === slug ? updated : item,
-      );
-      return updated;
     },
-    onSuccess: () => {
-      queryClient.setQueryData<ProjectRecord[]>(PROJECTS_QUERY_KEY, [
-        ...inMemoryProjects,
-      ]);
+    onSuccess: (updated) => {
+      queryClient.setQueryData<ProjectRecord[]>(PROJECTS_QUERY_KEY, (prev) => {
+        const next = (prev ?? []).map((item) =>
+          item.id === updated.id || item.slug === updated.slug ? updated : item,
+        );
+        cachedProjects = next;
+        return next;
+      });
     },
   });
 }
@@ -154,13 +129,19 @@ export function useDeleteProjectMutation() {
 
   return useMutation({
     mutationFn: async (id: string): Promise<string> => {
-      inMemoryProjects = inMemoryProjects.filter((item) => item.id !== id);
-      return id;
+      try {
+        await api.delete(`/api/projects/${encodeURIComponent(id)}`);
+        return id;
+      } catch (error) {
+        throw extractApiError(error, "Failed to delete project");
+      }
     },
-    onSuccess: () => {
-      queryClient.setQueryData<ProjectRecord[]>(PROJECTS_QUERY_KEY, [
-        ...inMemoryProjects,
-      ]);
+    onSuccess: (deletedId) => {
+      queryClient.setQueryData<ProjectRecord[]>(PROJECTS_QUERY_KEY, (prev) => {
+        const next = (prev ?? []).filter((item) => item.id !== deletedId);
+        cachedProjects = next;
+        return next;
+      });
     },
   });
 }

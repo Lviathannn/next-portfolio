@@ -11,6 +11,7 @@ import {
   Lock,
   Pencil,
 } from "lucide-react";
+import { PageLoadingSkeleton } from "@/components/layout/LoadingScreen";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -29,9 +30,13 @@ function formatDisplayHost(rawUrl: string): string {
 }
 
 export function ProjectDetailWorkspace({ slug }: ProjectDetailWorkspaceProps) {
-  const { data: projects = [] } = useProjectsQuery();
+  const { data: projects = [], isPending } = useProjectsQuery();
   const project = projects.find((item) => item.slug === slug);
   const [activeSlide, setActiveSlide] = useState(0);
+
+  if (isPending) {
+    return <PageLoadingSkeleton />;
+  }
 
   if (!project) {
     return (

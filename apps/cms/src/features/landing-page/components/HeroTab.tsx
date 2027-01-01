@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { FieldArray, useFormikContext } from "formik";
 import { Plus, Trash2 } from "lucide-react";
 import {
@@ -10,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { BUTTON_VARIANT_OPTIONS } from "@/constants/button-variants";
 import { SKILL_CATALOG_OPTIONS } from "@/constants/catalog";
+import { useSkillsQuery } from "@/features/skills/skills-store";
 import type { LandingPageFormValues } from "../schemas";
 import { ButtonPreviewStage } from "./ButtonPreviewStage";
 import { SectionRow } from "./SectionRow";
@@ -20,7 +22,17 @@ type HeroTabProps = {
 
 export function HeroTab({ isEditing }: HeroTabProps) {
   const { values } = useFormikContext<LandingPageFormValues>();
+  const { data: skills } = useSkillsQuery();
   const disabled = !isEditing;
+
+  const skillOptions = useMemo(() => {
+    if (!skills || skills.length === 0) return SKILL_CATALOG_OPTIONS;
+    return skills.map((skill) => ({
+      value: skill.slug ?? skill.id,
+      label: skill.name,
+      meta: skill.type,
+    }));
+  }, [skills]);
 
   return (
     <div className="divide-y divide-white/[0.07]">
@@ -61,7 +73,7 @@ export function HeroTab({ isEditing }: HeroTabProps) {
           name="hero.stackList"
           label="Stack List"
           placeholder="Select skills from Skills catalog..."
-          options={SKILL_CATALOG_OPTIONS}
+          options={skillOptions}
           disabled={disabled}
         />
       </SectionRow>

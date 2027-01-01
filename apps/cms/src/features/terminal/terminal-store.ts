@@ -1,25 +1,44 @@
+import { AxiosError } from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MOCK_TERMINAL_COMMANDS } from "./mock-commands";
+import { api } from "@/lib/api";
 import type { TerminalCommandFormValues } from "./schemas";
 import type { TerminalCommandRecord } from "./types";
 
 export const TERMINAL_COMMANDS_QUERY_KEY = ["terminal-commands"] as const;
 
-let inMemoryCommands: TerminalCommandRecord[] = [...MOCK_TERMINAL_COMMANDS];
+let cachedCommands: TerminalCommandRecord[] = [];
+
+function extractApiError(error: unknown, fallback: string): Error {
+  if (error instanceof AxiosError) {
+    const message =
+      (error.response?.data as { error?: string } | undefined)?.error ??
+      error.message;
+    return new Error(message || fallback);
+  }
+  return error instanceof Error ? error : new Error(fallback);
+}
 
 export function useTerminalCommandsQuery() {
   return useQuery<TerminalCommandRecord[]>({
     queryKey: TERMINAL_COMMANDS_QUERY_KEY,
-    queryFn: async () => inMemoryCommands,
-    initialData: () => inMemoryCommands,
-    staleTime: Infinity,
+    queryFn: async () => {
+      try {
+        const { data } = await api.get<{ data: TerminalCommandRecord[] }>(
+          "/api/terminal",
+        );
+        cachedCommands = data.data;
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to load terminal commands");
+      }
+    },
   });
 }
 
 export function getTerminalCommandByIdSync(
   id: string,
 ): TerminalCommandRecord | undefined {
-  return inMemoryCommands.find((item) => item.id === id);
+  return cachedCommands.find((item) => item.id === id);
 }
 
 export function useCreateTerminalCommandMutation() {
@@ -29,41 +48,24 @@ export function useCreateTerminalCommandMutation() {
     mutationFn: async (
       values: TerminalCommandFormValues,
     ): Promise<TerminalCommandRecord> => {
-      const normalizedCmd = values.command.trim().toLowerCase();
-      const duplicate = inMemoryCommands.some(
-        (item) => item.command === normalizedCmd,
-      );
-      if (duplicate) {
-        throw new Error(`Command "$ ${normalizedCmd}" already exists`);
+      try {
+        const { data } = await api.post<{ data: TerminalCommandRecord }>(
+          "/api/terminal",
+          values,
+        );
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to create terminal command");
       }
-
-      const created: TerminalCommandRecord = {
-        id: `cmd-${Date.now()}`,
-        command: normalizedCmd,
-        aliases: values.aliases
-          .map((a) => a.trim().toLowerCase())
-          .filter(Boolean),
-        description: values.description.trim(),
-        enabled: values.enabled,
-        outputType: values.outputType,
-        boundSource: values.boundSource,
-        heading: values.heading.trim(),
-        subtitle: values.subtitle.trim(),
-        keyValueRows: values.keyValueRows,
-        timelineItems: values.timelineItems,
-        groups: values.groups,
-        links: values.links,
-        richTextHtml: values.richTextHtml,
-        updatedAt: new Date().toISOString().slice(0, 10),
-      };
-
-      inMemoryCommands = [...inMemoryCommands, created];
-      return created;
     },
-    onSuccess: () => {
+    onSuccess: (created) => {
       queryClient.setQueryData<TerminalCommandRecord[]>(
         TERMINAL_COMMANDS_QUERY_KEY,
-        [...inMemoryCommands],
+        (prev) => {
+          const next = [...(prev ?? []), created];
+          cachedCommands = next;
+          return next;
+        },
       );
     },
   });
@@ -77,50 +79,26 @@ export function useUpdateTerminalCommandMutation() {
       id: string;
       values: TerminalCommandFormValues;
     }): Promise<TerminalCommandRecord> => {
-      const { id, values } = params;
-      const normalizedCmd = values.command.trim().toLowerCase();
-
-      const duplicate = inMemoryCommands.some(
-        (item) => item.id !== id && item.command === normalizedCmd,
-      );
-      if (duplicate) {
-        throw new Error(`Command "$ ${normalizedCmd}" already exists`);
+      try {
+        const { data } = await api.put<{ data: TerminalCommandRecord }>(
+          `/api/terminal/${encodeURIComponent(params.id)}`,
+          params.values,
+        );
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to update terminal command");
       }
-
-      const existing = inMemoryCommands.find((item) => item.id === id);
-      if (!existing) {
-        throw new Error("Command not found");
-      }
-
-      const updated: TerminalCommandRecord = {
-        ...existing,
-        command: normalizedCmd,
-        aliases: values.aliases
-          .map((a) => a.trim().toLowerCase())
-          .filter(Boolean),
-        description: values.description.trim(),
-        enabled: values.enabled,
-        outputType: values.outputType,
-        boundSource: values.boundSource,
-        heading: values.heading.trim(),
-        subtitle: values.subtitle.trim(),
-        keyValueRows: values.keyValueRows,
-        timelineItems: values.timelineItems,
-        groups: values.groups,
-        links: values.links,
-        richTextHtml: values.richTextHtml,
-        updatedAt: new Date().toISOString().slice(0, 10),
-      };
-
-      inMemoryCommands = inMemoryCommands.map((item) =>
-        item.id === id ? updated : item,
-      );
-      return updated;
     },
-    onSuccess: () => {
+    onSuccess: (updated) => {
       queryClient.setQueryData<TerminalCommandRecord[]>(
         TERMINAL_COMMANDS_QUERY_KEY,
-        [...inMemoryCommands],
+        (prev) => {
+          const next = (prev ?? []).map((item) =>
+            item.id === updated.id ? updated : item,
+          );
+          cachedCommands = next;
+          return next;
+        },
       );
     },
   });
@@ -131,24 +109,25 @@ export function useToggleTerminalCommandMutation() {
 
   return useMutation({
     mutationFn: async (id: string): Promise<TerminalCommandRecord> => {
-      const existing = inMemoryCommands.find((item) => item.id === id);
-      if (!existing) throw new Error("Command not found");
-
-      const updated: TerminalCommandRecord = {
-        ...existing,
-        enabled: !existing.enabled,
-        updatedAt: new Date().toISOString().slice(0, 10),
-      };
-
-      inMemoryCommands = inMemoryCommands.map((item) =>
-        item.id === id ? updated : item,
-      );
-      return updated;
+      try {
+        const { data } = await api.patch<{ data: TerminalCommandRecord }>(
+          `/api/terminal/${encodeURIComponent(id)}/toggle`,
+        );
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to toggle command status");
+      }
     },
-    onSuccess: () => {
+    onSuccess: (updated) => {
       queryClient.setQueryData<TerminalCommandRecord[]>(
         TERMINAL_COMMANDS_QUERY_KEY,
-        [...inMemoryCommands],
+        (prev) => {
+          const next = (prev ?? []).map((item) =>
+            item.id === updated.id ? updated : item,
+          );
+          cachedCommands = next;
+          return next;
+        },
       );
     },
   });
@@ -159,13 +138,21 @@ export function useDeleteTerminalCommandMutation() {
 
   return useMutation({
     mutationFn: async (id: string): Promise<string> => {
-      inMemoryCommands = inMemoryCommands.filter((item) => item.id !== id);
-      return id;
+      try {
+        await api.delete(`/api/terminal/${encodeURIComponent(id)}`);
+        return id;
+      } catch (error) {
+        throw extractApiError(error, "Failed to delete terminal command");
+      }
     },
-    onSuccess: () => {
+    onSuccess: (deletedId) => {
       queryClient.setQueryData<TerminalCommandRecord[]>(
         TERMINAL_COMMANDS_QUERY_KEY,
-        [...inMemoryCommands],
+        (prev) => {
+          const next = (prev ?? []).filter((item) => item.id !== deletedId);
+          cachedCommands = next;
+          return next;
+        },
       );
     },
   });
