@@ -9,6 +9,10 @@ import {
   ne,
   schema,
   type TerminalCommandDbRecord,
+  type TerminalGroupItemDb,
+  type TerminalKeyValueRowDb,
+  type TerminalLinkItemDb,
+  type TerminalTimelineItemDb,
 } from "@portfolio/db";
 import { requireAuth, type AppVariables } from "../middleware/auth";
 
@@ -99,6 +103,39 @@ const terminalCommandPayloadSchema = z.object({
   sortOrder: z.number().int().optional(),
 });
 
+type ParsedTerminalPayload = z.infer<typeof terminalCommandPayloadSchema>;
+
+function normalizeTerminalFields(data: ParsedTerminalPayload): {
+  keyValueRows: TerminalKeyValueRowDb[];
+  timelineItems: TerminalTimelineItemDb[];
+  groups: TerminalGroupItemDb[];
+  links: TerminalLinkItemDb[];
+} {
+  return {
+    keyValueRows: (data.keyValueRows ?? []).map((row) => ({
+      key: row.key ?? "",
+      value: row.value ?? "",
+      ...(row.href !== undefined ? { href: row.href } : {}),
+    })),
+    timelineItems: (data.timelineItems ?? []).map((item) => ({
+      title: item.title ?? "",
+      subtitle: item.subtitle ?? "",
+      period: item.period ?? "",
+      ...(item.meta !== undefined ? { meta: item.meta } : {}),
+      bullets: item.bullets ?? [],
+    })),
+    groups: (data.groups ?? []).map((group) => ({
+      label: group.label ?? "",
+      items: group.items ?? [],
+    })),
+    links: (data.links ?? []).map((link) => ({
+      label: link.label ?? "",
+      href: link.href ?? "",
+      ...(link.download !== undefined ? { download: link.download } : {}),
+    })),
+  };
+}
+
 function serializeCommand(row: TerminalCommandDbRecord) {
   return {
     id: row.id,
@@ -162,24 +199,25 @@ terminalRoutes.post("/", async (c) => {
     return c.json({ error: `Command "$ ${data.command}" already exists` }, 409);
   }
 
+  const normalized = normalizeTerminalFields(data);
   const now = new Date();
   const [created] = await db
     .insert(schema.terminalCommands)
     .values({
       id: crypto.randomUUID(),
-      command: data.command,
-      aliases: data.aliases,
-      description: data.description,
-      enabled: data.enabled,
-      outputType: data.outputType,
-      boundSource: data.boundSource,
-      heading: data.heading,
-      subtitle: data.subtitle,
-      keyValueRows: data.keyValueRows,
-      timelineItems: data.timelineItems,
-      groups: data.groups,
-      links: data.links,
-      richTextHtml: data.richTextHtml,
+      command: data.command ?? "",
+      aliases: data.aliases ?? [],
+      description: data.description ?? "",
+      enabled: data.enabled ?? true,
+      outputType: data.outputType ?? "bound",
+      boundSource: data.boundSource ?? "about",
+      heading: data.heading ?? "",
+      subtitle: data.subtitle ?? "",
+      keyValueRows: normalized.keyValueRows,
+      timelineItems: normalized.timelineItems,
+      groups: normalized.groups,
+      links: normalized.links,
+      richTextHtml: data.richTextHtml ?? "",
       sortOrder: data.sortOrder ?? 0,
       createdAt: now,
       updatedAt: now,
@@ -229,22 +267,23 @@ terminalRoutes.put("/:id", async (c) => {
     return c.json({ error: `Command "$ ${data.command}" already exists` }, 409);
   }
 
+  const normalized = normalizeTerminalFields(data);
   const [updated] = await db
     .update(schema.terminalCommands)
     .set({
-      command: data.command,
-      aliases: data.aliases,
-      description: data.description,
-      enabled: data.enabled,
-      outputType: data.outputType,
-      boundSource: data.boundSource,
-      heading: data.heading,
-      subtitle: data.subtitle,
-      keyValueRows: data.keyValueRows,
-      timelineItems: data.timelineItems,
-      groups: data.groups,
-      links: data.links,
-      richTextHtml: data.richTextHtml,
+      command: data.command ?? existing.command,
+      aliases: data.aliases ?? [],
+      description: data.description ?? existing.description,
+      enabled: data.enabled ?? existing.enabled,
+      outputType: data.outputType ?? existing.outputType,
+      boundSource: data.boundSource ?? existing.boundSource,
+      heading: data.heading ?? "",
+      subtitle: data.subtitle ?? "",
+      keyValueRows: normalized.keyValueRows,
+      timelineItems: normalized.timelineItems,
+      groups: normalized.groups,
+      links: normalized.links,
+      richTextHtml: data.richTextHtml ?? "",
       sortOrder: data.sortOrder ?? existing.sortOrder,
       updatedAt: new Date(),
     })
