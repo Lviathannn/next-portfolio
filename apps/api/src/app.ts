@@ -10,6 +10,10 @@ import {
 } from "./middleware/auth";
 import { landingPageRoutes } from "./routes/landing-page";
 import { mediaRoutes } from "./routes/media";
+import { projectsRoutes } from "./routes/projects";
+import { publicRoutes } from "./routes/public";
+import { skillsRoutes } from "./routes/skills";
+import { terminalRoutes } from "./routes/terminal";
 
 const allowedOrigins = env.CORS_ORIGIN.split(",")
   .map((origin) => origin.trim())
@@ -36,6 +40,9 @@ app.get("/health", (c) => {
   });
 });
 
+// Public read-only portfolio API (no session required)
+app.route("/api/public", publicRoutes);
+
 app.on(["POST", "GET"], "/api/auth/*", (c) => {
   return auth.handler(c.req.raw);
 });
@@ -51,5 +58,8 @@ app.get("/api/me", requireAuth, (c) => {
 
 app.route("/api/landing-page", landingPageRoutes);
 app.route("/api/media", mediaRoutes);
+app.route("/api/projects", projectsRoutes);
+app.route("/api/skills", skillsRoutes);
+app.route("/api/terminal", terminalRoutes);
 
 export type AppType = typeof app;
