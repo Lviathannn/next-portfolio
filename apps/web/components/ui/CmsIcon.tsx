@@ -9,6 +9,7 @@ import {
   ExternalLink,
   FileText,
   FolderGit2,
+  FolderKanban,
   Globe,
   Home,
   Layers,
@@ -18,12 +19,25 @@ import {
   MessageCircle,
   Phone,
   Send,
+  Share2,
   Terminal,
   User,
   type LucideIcon,
 } from "lucide-react";
+import {
+  GithubIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  WhatsappIcon,
+  YoutubeIcon,
+} from "./BrandIcons";
 
 const ICON_MAP: Record<string, LucideIcon> = {
+  linkedin: LinkedinIcon,
+  instagram: InstagramIcon,
+  github: GithubIcon,
+  whatsapp: WhatsappIcon,
+  youtube: YoutubeIcon,
   "arrow-right": ArrowRight,
   "arrow-up-right": ArrowUpRight,
   briefcase: Briefcase,
@@ -34,6 +48,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   "external-link": ExternalLink,
   "file-text": FileText,
   "folder-git-2": FolderGit2,
+  "folder-kanban": FolderKanban,
   globe: Globe,
   home: Home,
   layers: Layers,
@@ -43,6 +58,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   "message-circle": MessageCircle,
   phone: Phone,
   send: Send,
+  "share-2": Share2,
   terminal: Terminal,
   user: User,
 };

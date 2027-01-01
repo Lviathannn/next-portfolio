@@ -1,6 +1,11 @@
 import { AxiosError } from "axios";
 import { api } from "./api";
 
+export type MediaUsageRef = {
+  area: "Landing Page" | "Projects" | "Skills" | "Terminal" | string;
+  label: string;
+};
+
 export type MediaItem = {
   id: string;
   publicId: string;
@@ -13,6 +18,8 @@ export type MediaItem = {
   width: number | null;
   height: number | null;
   alt: string | null;
+  inUse?: boolean;
+  usedBy?: MediaUsageRef[];
   createdAt: string;
   updatedAt: string;
 };

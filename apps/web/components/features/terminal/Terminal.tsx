@@ -241,7 +241,7 @@ function renderBoundCommand(
       );
 
     case "cv": {
-      const cvUrl = lp?.about?.cv || "/myCV.pdf";
+      const cvUrl = lp?.about?.cv?.trim() || "";
       return (
         <div className="mb-2 space-y-2 text-xs">
           <p className="text-accent_primary font-semibold">
@@ -251,27 +251,31 @@ function renderBoundCommand(
             {lp?.about?.title || "Muhammad Asrul Rifa Anwar"} —{" "}
             {lp?.hero?.subtitle || "Frontend Engineer"}
           </p>
-          <div className="flex flex-wrap gap-4 pt-0.5">
-            <a
-              href={cvUrl}
-              download={cvUrl.startsWith("/") ? "myCV.pdf" : undefined}
-              target={cvUrl.startsWith("http") ? "_blank" : undefined}
-              rel={cvUrl.startsWith("http") ? "noreferrer" : undefined}
-              className="text-accent_primary inline-flex items-center gap-1.5 underline underline-offset-4"
-            >
-              <Download size={13} strokeWidth={1.5} />
-              Download CV (.pdf)
-            </a>
-            <a
-              href={cvUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-slate-300 underline underline-offset-4 hover:text-white"
-            >
-              <ExternalLink size={13} strokeWidth={1.5} />
-              Preview in new tab
-            </a>
-          </div>
+          {cvUrl ? (
+            <div className="flex flex-wrap gap-4 pt-0.5">
+              <a
+                href={cvUrl}
+                download={cvUrl.startsWith("/") ? "myCV.pdf" : undefined}
+                target={cvUrl.startsWith("http") ? "_blank" : undefined}
+                rel={cvUrl.startsWith("http") ? "noreferrer" : undefined}
+                className="text-accent_primary inline-flex items-center gap-1.5 underline underline-offset-4"
+              >
+                <Download size={13} strokeWidth={1.5} />
+                Download CV (.pdf)
+              </a>
+              <a
+                href={cvUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-300 underline underline-offset-4 hover:text-white"
+              >
+                <ExternalLink size={13} strokeWidth={1.5} />
+                Preview in new tab
+              </a>
+            </div>
+          ) : (
+            <p className="text-slate-500">CV file is not configured yet.</p>
+          )}
         </div>
       );
     }

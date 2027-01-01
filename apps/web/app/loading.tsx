@@ -1,45 +1,59 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-} from "motion/react";
+import { animate, useReducedMotion } from "motion/react";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const LOADER_TARGET = 94;
+const LOADER_DURATION_SEC = 2.2;
+const REDUCED_MOTION_PROGRESS = 64;
 
 export default function Loading() {
   const prefersReducedMotion = useReducedMotion();
-  const scaleX = useMotionValue(0);
   const percentRef = useRef<HTMLSpanElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    // Modern browsers animate via CSS @property + counter() immediately on SSR frame 1
+    // (works on hard refresh before React hydration as well as client navigations).
+    const supportsCssProperty =
+      typeof CSS !== "undefined" && "registerProperty" in CSS;
+
+    if (supportsCssProperty) {
+      return () => {
+        document.body.style.overflow = previousOverflow;
+      };
+    }
+
+    // Fallback for older browsers without CSS @property support: animate via Framer Motion.
+    const pctEl = percentRef.current;
+    const railEl = railRef.current;
+    if (pctEl) pctEl.dataset.jsProgress = "true";
+    if (railEl) railEl.dataset.jsProgress = "true";
+
     const setVisualProgress = (value: number) => {
       const clamped = Math.max(0, Math.min(100, value));
-      scaleX.set(clamped / 100);
-      if (percentRef.current) {
-        percentRef.current.textContent = String(Math.round(clamped)).padStart(
-          2,
-          "0",
-        );
+      if (railEl) {
+        railEl.style.transform = `scaleX(${clamped / 100})`;
+      }
+      if (pctEl) {
+        pctEl.textContent = String(Math.round(clamped)).padStart(2, "0");
       }
     };
 
     if (prefersReducedMotion) {
-      setVisualProgress(64);
+      setVisualProgress(REDUCED_MOTION_PROGRESS);
       return () => {
         document.body.style.overflow = previousOverflow;
       };
     }
 
     setVisualProgress(0);
-    const controls = animate(0, 94, {
-      duration: 2.2,
+    const controls = animate(0, LOADER_TARGET, {
+      duration: LOADER_DURATION_SEC,
       ease: EASE_OUT,
       onUpdate: setVisualProgress,
     });
@@ -48,10 +62,11 @@ export default function Loading() {
       document.body.style.overflow = previousOverflow;
       controls.stop();
     };
-  }, [prefersReducedMotion, scaleX]);
+  }, [prefersReducedMotion]);
 
   return (
     <div
+      data-page-loader=""
       role="status"
       aria-live="polite"
       aria-label="Loading page"
@@ -92,10 +107,8 @@ export default function Loading() {
           <p className="font-firacode flex items-baseline gap-1 leading-none font-medium tracking-[-0.05em] text-slate-950 tabular-nums dark:text-white">
             <span
               ref={percentRef}
-              className="text-6xl sm:text-8xl lg:text-[6.5rem]"
-            >
-              00
-            </span>
+              className="page-load-counter text-6xl sm:text-8xl lg:text-[6.5rem]"
+            />
             <span className="text-accent_hover dark:text-accent_primary text-2xl sm:text-4xl">
               %
             </span>
@@ -104,9 +117,9 @@ export default function Loading() {
 
         {/* Full-width edge-to-edge hairline track */}
         <div className="h-[2px] w-full overflow-hidden bg-slate-200 dark:bg-white/10">
-          <motion.div
-            style={{ scaleX }}
-            className="bg-accent_hover dark:bg-accent_primary h-full w-full origin-left will-change-transform"
+          <div
+            ref={railRef}
+            className="page-load-rail bg-accent_hover dark:bg-accent_primary h-full w-full origin-left will-change-transform"
           />
         </div>
       </div>

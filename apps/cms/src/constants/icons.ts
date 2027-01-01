@@ -1,4 +1,10 @@
 import {
+  GithubIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  WhatsappIcon,
+} from "@/components/ui/brand-icons";
+import {
   ArrowRight,
   ArrowUpRight,
   Briefcase,
@@ -25,6 +31,10 @@ import {
 } from "lucide-react";
 
 export type LucideIconKey =
+  | "linkedin"
+  | "instagram"
+  | "github"
+  | "whatsapp"
   | "code"
   | "code-2"
   | "mail"
@@ -55,6 +65,10 @@ export type LucideIconOption = {
 };
 
 export const LUCIDE_ICON_OPTIONS: LucideIconOption[] = [
+  { value: "linkedin", label: "Linkedin", icon: LinkedinIcon },
+  { value: "instagram", label: "Instagram", icon: InstagramIcon },
+  { value: "github", label: "Github", icon: GithubIcon },
+  { value: "whatsapp", label: "WhatsApp", icon: WhatsappIcon },
   { value: "code", label: "Code", icon: Code },
   { value: "code-2", label: "Code 2", icon: Code2 },
   { value: "mail", label: "Mail", icon: Mail },

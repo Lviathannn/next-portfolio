@@ -60,21 +60,28 @@ async function resolveS3Asset(
   const targetFolder = sanitizeFolder(folder);
   const deterministicKey = `${targetFolder}/${baseName}${ext}`;
 
-  // Reuse already-seeded asset in media table unless --force re-uploads
-  if (!FORCE) {
-    const [existingMedia] = await db
-      .select()
-      .from(schema.media)
-      .where(eq(schema.media.publicId, deterministicKey))
-      .limit(1);
+  // Reuse already-seeded asset in media table unless --force re-uploads from local disk
+  const [existingMedia] = await db
+    .select()
+    .from(schema.media)
+    .where(eq(schema.media.publicId, deterministicKey))
+    .limit(1);
 
+  if (existingMedia?.url && !FORCE) {
+    assetUrlCache.set(cacheKey, existingMedia.url);
+    return existingMedia.url;
+  }
+
+  let buffer: Buffer;
+  try {
+    buffer = await fs.readFile(absPath);
+  } catch {
     if (existingMedia?.url) {
       assetUrlCache.set(cacheKey, existingMedia.url);
       return existingMedia.url;
     }
+    return "";
   }
-
-  const buffer = await fs.readFile(absPath);
   const uploaded = await uploadBufferToS3({
     buffer,
     filename,
@@ -122,11 +129,11 @@ const DEFAULT_LANDING_PAGE = {
     description:
       "Transforming Pixels into Poetry, Conjuring Captivating Web Journeys as a Front-End Wizard",
     stackList: [
-      "nextjs",
-      "tailwindcss",
-      "postgresql",
-      "turborepo",
-      "tanstack-query",
+      { name: "Next.js", image: "/nextjs.svg" },
+      { name: "Tailwind CSS", image: "/tailwindcss.svg" },
+      { name: "PostgreSQL", image: "/postgreSQL.png" },
+      { name: "Turborepo", image: "/turborepo.png" },
+      { name: "TanStack", image: "/tanstack.svg" },
     ],
     buttons: [
       {
@@ -1018,7 +1025,13 @@ async function seedContent() {
   console.log("Ensuring RustFS/S3 bucket exists & uploading seed assets...");
   await ensureS3BucketExists({ publicRead: true });
 
-  // Resolve landing page media (portrait & CV)
+  // Resolve landing page media (hero marquee logos, portrait & CV)
+  const heroStackList = await Promise.all(
+    DEFAULT_LANDING_PAGE.hero.stackList.map(async (item) => ({
+      ...item,
+      image: await resolveS3Asset(item.image, "marquee"),
+    })),
+  );
   const aboutImageUrl = await resolveS3Asset(
     DEFAULT_LANDING_PAGE.about.image,
     "about",
@@ -1030,6 +1043,10 @@ async function seedContent() {
 
   const landingPageContent = {
     ...DEFAULT_LANDING_PAGE,
+    hero: {
+      ...DEFAULT_LANDING_PAGE.hero,
+      stackList: heroStackList,
+    },
     about: {
       ...DEFAULT_LANDING_PAGE.about,
       image: aboutImageUrl,

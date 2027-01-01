@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { db, eq, schema, type MediaRecord } from "@portfolio/db";
 import {
   MediaUploadError,
+  cleanupUnusedMediaUrls,
+  extractLandingPageMediaEntries,
   processMultipartFormPayload,
 } from "../lib/media-service";
 import { requireAuth, type AppVariables } from "../middleware/auth";
@@ -31,6 +33,16 @@ landingPageRoutes.get("/", async (c) => {
 });
 
 landingPageRoutes.put("/", async (c) => {
+  const [previousRecord] = await db
+    .select({ content: schema.landingPage.content })
+    .from(schema.landingPage)
+    .where(eq(schema.landingPage.id, LANDING_PAGE_ID))
+    .limit(1);
+
+  const previousUrls = extractLandingPageMediaEntries(
+    previousRecord?.content,
+  ).map((entry) => entry.url);
+
   const contentType = c.req.header("content-type") ?? "";
   let content: Record<string, unknown>;
   let uploadedMedia: MediaRecord[] = [];
@@ -75,6 +87,14 @@ landingPageRoutes.put("/", async (c) => {
       },
     })
     .returning();
+
+  const nextUrlSet = new Set(
+    extractLandingPageMediaEntries(saved.content).map((entry) => entry.url),
+  );
+  const replacedUrls = previousUrls.filter((url) => !nextUrlSet.has(url));
+  if (replacedUrls.length > 0) {
+    await cleanupUnusedMediaUrls(replacedUrls);
+  }
 
   return c.json({
     data: saved.content,

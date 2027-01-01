@@ -1,18 +1,33 @@
 import { useMemo, useState } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+} from "@dnd-kit/sortable";
 import { Link } from "@tanstack/react-router";
 import {
   Check,
   ChevronDown,
-  Eye,
   Filter,
   FolderKanban,
+  Loader2,
   Lock,
-  Pencil,
   Plus,
   RotateCcw,
   Search,
   SlidersHorizontal,
-  Trash2,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -35,8 +50,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { useDeleteProjectMutation, useProjectsQuery } from "../projects-store";
+import {
+  useDeleteProjectMutation,
+  useProjectsQuery,
+  useReorderProjectsMutation,
+} from "../projects-store";
 import { PROJECT_CATEGORIES, type ProjectRecord } from "../types";
+import { ProjectCardContent, SortableProjectCard } from "./SortableProjectCard";
 
 type FilterSelectProps = {
   ariaLabel: string;
@@ -252,12 +272,23 @@ function filterProjectList(
 export function ProjectsWorkspace() {
   const { data: projects = [], isPending } = useProjectsQuery();
   const deleteProjectMutation = useDeleteProjectMutation();
+  const reorderProjectsMutation = useReorderProjectsMutation();
+  const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [selectedStacks, setSelectedStacks] = useState<string[]>([]);
   const [pendingDeleteProject, setPendingDeleteProject] =
     useState<ProjectRecord | null>(null);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 6 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
 
   // Mobile filter drawer state (uses draft state applied on "Apply")
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -323,6 +354,60 @@ export function ProjectsWorkspace() {
     selectedStacks.length;
 
   const hasActiveFilters = search.trim().length > 0 || activeFilterCount > 0;
+  const canReorder = !hasActiveFilters && projects.length > 1;
+
+  const projectIndexById = useMemo(() => {
+    const map = new Map<string, number>();
+    projects.forEach((project, idx) => {
+      map.set(project.id, idx);
+    });
+    return map;
+  }, [projects]);
+
+  const activeDragProject = useMemo(
+    () =>
+      activeDragId
+        ? (projects.find((item) => item.id === activeDragId) ?? null)
+        : null,
+    [activeDragId, projects],
+  );
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveDragId(String(event.active.id));
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    setActiveDragId(null);
+    if (!canReorder) return;
+
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = projects.findIndex((item) => item.id === active.id);
+    const newIndex = projects.findIndex((item) => item.id === over.id);
+    if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
+
+    const reordered = arrayMove(projects, oldIndex, newIndex);
+    reorderProjectsMutation.mutate(reordered, {
+      onSuccess: () => {
+        toast.success("Project order saved", {
+          description: "Portfolio /projects order has been updated.",
+        });
+      },
+      onError: (error) => {
+        toast.error("Failed to save order", {
+          description:
+            error instanceof Error
+              ? error.message
+              : "Could not save project order.",
+        });
+      },
+    });
+  };
+
+  const handleDragCancel = () => {
+    setActiveDragId(null);
+  };
 
   const filteredProjects = useMemo(
     () =>
@@ -501,12 +586,33 @@ export function ProjectsWorkspace() {
           </div>
         </div>
 
-        {/* Quiet count + active filter pills + reset */}
+        {/* Quiet count + reorder status + active filter pills + reset */}
         <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
-          <p className="text-muted-foreground font-mono text-xs tabular-nums">
-            Showing {filteredProjects.length} of {projects.length}{" "}
-            {projects.length === 1 ? "project" : "projects"}
-          </p>
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tabular-nums">
+            <span>
+              Showing {filteredProjects.length} of {projects.length}{" "}
+              {projects.length === 1 ? "project" : "projects"}
+            </span>
+            {reorderProjectsMutation.isPending ? (
+              <span className="text-primary inline-flex items-center gap-1.5">
+                ·
+                <Loader2
+                  size={11}
+                  strokeWidth={1.75}
+                  className="animate-spin"
+                />
+                Saving order...
+              </span>
+            ) : canReorder ? (
+              <span className="text-muted-foreground/75">
+                · Drag handle to reorder
+              </span>
+            ) : hasActiveFilters && projects.length > 1 ? (
+              <span className="text-muted-foreground/75">
+                · Clear filters to reorder
+              </span>
+            ) : null}
+          </div>
 
           {(activeFilterCount > 0 || hasActiveFilters) && (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -581,134 +687,48 @@ export function ProjectsWorkspace() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filteredProjects.map((project) => {
-            const visibleStack = project.techStack.slice(0, 3);
-            const hiddenStackCount =
-              project.techStack.length - visibleStack.length;
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
+        >
+          <SortableContext
+            items={filteredProjects.map((project) => project.id)}
+            strategy={rectSortingStrategy}
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredProjects.map((project) => (
+                <SortableProjectCard
+                  key={project.id}
+                  project={project}
+                  orderIndex={projectIndexById.get(project.id) ?? 0}
+                  selectedStacks={selectedStacks}
+                  canReorder={canReorder}
+                  onToggleStack={toggleStack}
+                  onRequestDelete={setPendingDeleteProject}
+                />
+              ))}
+            </div>
+          </SortableContext>
 
-            return (
-              <article
-                key={project.id}
-                className="group flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.015] transition-colors duration-150 hover:border-white/16"
-              >
-                {/* 16:10 visual thumbnail */}
-                <Link
-                  to="/projects/$slug"
-                  params={{ slug: project.slug }}
-                  aria-label={`Open details for ${project.title}`}
-                  className="focus-visible:ring-ring relative block aspect-[16/10] w-full overflow-hidden border-b border-white/[0.07] bg-[#0b0d12] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
-                >
-                  {project.thumbnail ? (
-                    <img
-                      src={project.thumbnail}
-                      alt={project.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center">
-                      <Lock
-                        size={18}
-                        strokeWidth={1.5}
-                        className="text-muted-foreground"
-                      />
-                      <span className="text-muted-foreground font-mono text-[11px]">
-                        Private internal project
-                      </span>
-                    </div>
-                  )}
-                </Link>
-
-                {/* Card body */}
-                <div className="flex flex-1 flex-col gap-3 p-4">
-                  <div className="space-y-1">
-                    <p className="text-muted-foreground font-mono text-[11px] tabular-nums">
-                      {project.category} · {project.year}
-                    </p>
-                    <h2 className="text-foreground truncate text-[15px] leading-snug font-medium">
-                      <Link
-                        to="/projects/$slug"
-                        params={{ slug: project.slug }}
-                        className="hover:text-primary focus-visible:text-primary transition-colors duration-150 focus-visible:outline-none"
-                      >
-                        {project.title}
-                      </Link>
-                    </h2>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {visibleStack.map((tech) => {
-                      const active = selectedStacks.includes(tech);
-                      return (
-                        <button
-                          key={tech}
-                          type="button"
-                          onClick={() => toggleStack(tech)}
-                          className={cn(
-                            "cursor-pointer rounded-md border px-2 py-0.5 font-mono text-[11px] transition-colors duration-150",
-                            active
-                              ? "border-primary/40 bg-primary/10 text-primary"
-                              : "border-white/[0.08] bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white",
-                          )}
-                        >
-                          {tech}
-                        </button>
-                      );
-                    })}
-                    {hiddenStackCount > 0 && (
-                      <span className="text-muted-foreground px-1 font-mono text-[11px] tabular-nums">
-                        +{hiddenStackCount}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card footer actions */}
-                <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-2.5">
-                  <Link
-                    to="/projects/$slug"
-                    params={{ slug: project.slug }}
-                    className="hover:text-primary inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors duration-150"
-                  >
-                    <Eye size={13} strokeWidth={1.5} />
-                    <span>View details</span>
-                  </Link>
-
-                  <div className="flex items-center gap-0.5">
-                    <Button
-                      asChild
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                    >
-                      <Link
-                        to="/projects/$slug/edit"
-                        params={{ slug: project.slug }}
-                        aria-label={`Edit ${project.title}`}
-                        title="Edit project"
-                      >
-                        <Pencil size={14} strokeWidth={1.5} />
-                      </Link>
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setPendingDeleteProject(project)}
-                      aria-label={`Delete ${project.title}`}
-                      title="Delete project"
-                      className="hover:bg-destructive/15 hover:text-destructive size-7"
-                    >
-                      <Trash2 size={14} strokeWidth={1.5} />
-                    </Button>
-                  </div>
-                </div>
+          <DragOverlay>
+            {activeDragProject ? (
+              <article className="border-primary/40 flex flex-col overflow-hidden rounded-xl border bg-[#10131b] shadow-2xl shadow-black/60">
+                <ProjectCardContent
+                  project={activeDragProject}
+                  orderIndex={projectIndexById.get(activeDragProject.id) ?? 0}
+                  selectedStacks={selectedStacks}
+                  canReorder={canReorder}
+                  isOverlay
+                  onToggleStack={toggleStack}
+                  onRequestDelete={setPendingDeleteProject}
+                />
               </article>
-            );
-          })}
-        </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
       )}
 
       {/* Mobile filter drawer */}

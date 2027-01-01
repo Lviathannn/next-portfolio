@@ -13,7 +13,9 @@ import {
 } from "@portfolio/db";
 import {
   MediaUploadError,
+  cleanupUnusedMediaUrls,
   processMultipartFormPayload,
+  rollbackUploadedMedia,
 } from "../lib/media-service";
 import { requireAuth, type AppVariables } from "../middleware/auth";
 
@@ -101,11 +103,50 @@ async function parseProjectRequest(c: {
   return { payload: json as Record<string, unknown>, uploadedMedia: [] };
 }
 
+const reorderProjectsSchema = z.object({
+  orderedIds: z
+    .array(z.string().trim().min(1))
+    .min(1, "orderedIds must contain at least one project ID"),
+});
+
 export const projectsRoutes = new Hono<{ Variables: AppVariables }>();
 
 projectsRoutes.use("*", requireAuth);
 
 projectsRoutes.get("/", async (c) => {
+  const rows = await db
+    .select()
+    .from(schema.projects)
+    .orderBy(asc(schema.projects.sortOrder), desc(schema.projects.createdAt));
+
+  return c.json({ data: rows.map(serializeProject) });
+});
+
+projectsRoutes.patch("/reorder", async (c) => {
+  const rawBody = await c.req.json().catch(() => null);
+  const parsed = reorderProjectsSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json(
+      {
+        error: parsed.error.issues[0]?.message ?? "Invalid reorder payload",
+        issues: parsed.error.issues,
+      },
+      400,
+    );
+  }
+
+  const orderedIds = Array.from(new Set(parsed.data.orderedIds));
+  const now = new Date();
+
+  await db.transaction(async (tx) => {
+    for (let index = 0; index < orderedIds.length; index += 1) {
+      await tx
+        .update(schema.projects)
+        .set({ sortOrder: index, updatedAt: now })
+        .where(eq(schema.projects.id, orderedIds[index]));
+    }
+  });
+
   const rows = await db
     .select()
     .from(schema.projects)
@@ -146,6 +187,7 @@ projectsRoutes.post("/", async (c) => {
 
   const result = projectPayloadSchema.safeParse(rawPayload);
   if (!result.success) {
+    await rollbackUploadedMedia(uploadedMedia);
     return c.json(
       {
         error: result.error.issues[0]?.message ?? "Invalid project payload",
@@ -232,6 +274,7 @@ projectsRoutes.put("/:slug", async (c) => {
 
   const result = projectPayloadSchema.safeParse(rawPayload);
   if (!result.success) {
+    await rollbackUploadedMedia(uploadedMedia);
     return c.json(
       {
         error: result.error.issues[0]?.message ?? "Invalid project payload",
@@ -243,6 +286,10 @@ projectsRoutes.put("/:slug", async (c) => {
 
   const data = result.data;
   const cleanImages = data.images.filter(Boolean);
+  const previousUrls = [
+    existing.thumbnail,
+    ...(Array.isArray(existing.images) ? existing.images : []),
+  ].filter((url): url is string => Boolean(url));
 
   const [updated] = await db
     .update(schema.projects)
@@ -266,6 +313,16 @@ projectsRoutes.put("/:slug", async (c) => {
     .where(eq(schema.projects.id, existing.id))
     .returning();
 
+  const nextUrlSet = new Set(
+    [updated.thumbnail, ...cleanImages].filter((url): url is string =>
+      Boolean(url),
+    ),
+  );
+  const replacedUrls = previousUrls.filter((url) => !nextUrlSet.has(url));
+  if (replacedUrls.length > 0) {
+    await cleanupUnusedMediaUrls(replacedUrls);
+  }
+
   return c.json({
     data: serializeProject(updated),
     uploadedMedia,
@@ -281,6 +338,14 @@ projectsRoutes.delete("/:id", async (c) => {
 
   if (!deleted) {
     return c.json({ error: "Project not found" }, 404);
+  }
+
+  const deletedUrls = [
+    deleted.thumbnail,
+    ...(Array.isArray(deleted.images) ? deleted.images : []),
+  ].filter((url): url is string => Boolean(url));
+  if (deletedUrls.length > 0) {
+    await cleanupUnusedMediaUrls(deletedUrls);
   }
 
   return c.json({ deleted: true, id: deleted.id, slug: deleted.slug });

@@ -1,6 +1,5 @@
 import dynamic from "next/dynamic";
 import ProjectSkeleton from "./ProjectSkeleton";
-import { projectArticles } from "@/constants/featuredProjects";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import type { CmsProject } from "@/services/cms";
 
@@ -22,7 +21,17 @@ type ProjectsListProps = {
 };
 
 export default function ProjectsList({ projects }: ProjectsListProps) {
-  const items = projects && projects.length > 0 ? projects : projectArticles;
+  const items = projects ?? [];
+
+  if (items.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-slate-300 px-6 py-16 text-center dark:border-white/10">
+        <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+          No projects published yet.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

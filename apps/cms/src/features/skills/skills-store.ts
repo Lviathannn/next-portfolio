@@ -47,9 +47,7 @@ export function useCreateSkillMutation() {
           uploadedMedia: MediaItem[];
         }>("/api/skills", formData);
 
-        if (data.uploadedMedia.length > 0) {
-          await queryClient.invalidateQueries({ queryKey: ["media"] });
-        }
+        await queryClient.invalidateQueries({ queryKey: ["media"] });
 
         return data.data;
       } catch (error) {
@@ -85,9 +83,7 @@ export function useUpdateSkillMutation() {
           uploadedMedia: MediaItem[];
         }>(`/api/skills/${encodeURIComponent(id)}`, formData);
 
-        if (data.uploadedMedia.length > 0) {
-          await queryClient.invalidateQueries({ queryKey: ["media"] });
-        }
+        await queryClient.invalidateQueries({ queryKey: ["media"] });
 
         return data.data;
       } catch (error) {
@@ -118,6 +114,7 @@ export function useDeleteSkillMutation() {
       queryClient.setQueryData<SkillRecord[]>(SKILLS_QUERY_KEY, (prev) =>
         (prev ?? []).filter((item) => item.id !== deletedId),
       );
+      void queryClient.invalidateQueries({ queryKey: ["media"] });
     },
   });
 }

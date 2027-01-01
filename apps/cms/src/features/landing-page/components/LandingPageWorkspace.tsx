@@ -31,13 +31,41 @@ const LANDING_TABS: { key: LandingTabKey; label: string }[] = [
   { key: "footer", label: "Footer" },
 ];
 
+function normalizeHeroStackList(
+  raw: unknown,
+): LandingPageFormValues["hero"]["stackList"] {
+  if (!Array.isArray(raw)) {
+    return defaultLandingPageValues.hero.stackList;
+  }
+
+  const validItems = raw.filter(
+    (item): item is { name: string; image: string } =>
+      Boolean(item) &&
+      typeof item === "object" &&
+      !Array.isArray(item) &&
+      typeof (item as { name?: unknown }).name === "string" &&
+      typeof (item as { image?: unknown }).image === "string",
+  );
+
+  // Gracefully migrate legacy string[] skill-slug marquee values to dedicated logo defaults
+  if (validItems.length === 0 && raw.length > 0 && typeof raw[0] === "string") {
+    return defaultLandingPageValues.hero.stackList;
+  }
+
+  return validItems;
+}
+
 function mergeWithDefaults(
   saved: Partial<LandingPageFormValues> | null | undefined,
 ): LandingPageFormValues {
   if (!saved) return defaultLandingPageValues;
 
   return {
-    hero: { ...defaultLandingPageValues.hero, ...saved.hero },
+    hero: {
+      ...defaultLandingPageValues.hero,
+      ...saved.hero,
+      stackList: normalizeHeroStackList(saved.hero?.stackList),
+    },
     about: {
       ...defaultLandingPageValues.about,
       ...saved.about,
@@ -134,9 +162,7 @@ export function LandingPageWorkspace() {
         updatedAt: result.updatedAt,
       });
 
-      if (result.uploadedMedia.length > 0) {
-        await queryClient.invalidateQueries({ queryKey: ["media"] });
-      }
+      await queryClient.invalidateQueries({ queryKey: ["media"] });
 
       setIsEditing(false);
 

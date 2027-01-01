@@ -1,17 +1,17 @@
-import { MetadataRoute } from "next";
-import { projectArticles } from "@/constants/featuredProjects";
+import type { MetadataRoute } from "next";
+import { getPublicProjects } from "@/services/cms";
 
 const BASE_URL = "https://www.asrul-portfolio.web.id";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const projectEntries: MetadataRoute.Sitemap = projectArticles.map(
-    (project) => ({
-      url: `${BASE_URL}/projects/${project.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    }),
-  );
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await getPublicProjects();
+
+  const projectEntries: MetadataRoute.Sitemap = projects.map((project) => ({
+    url: `${BASE_URL}/projects/${project.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
 
   return [
     {

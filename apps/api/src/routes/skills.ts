@@ -12,7 +12,9 @@ import {
 } from "@portfolio/db";
 import {
   MediaUploadError,
+  cleanupUnusedMediaUrls,
   processMultipartFormPayload,
+  rollbackUploadedMedia,
 } from "../lib/media-service";
 import { requireAuth, type AppVariables } from "../middleware/auth";
 
@@ -101,6 +103,7 @@ skillsRoutes.post("/", async (c) => {
 
   const result = skillPayloadSchema.safeParse(rawPayload);
   if (!result.success) {
+    await rollbackUploadedMedia(uploadedMedia);
     return c.json(
       {
         error: result.error.issues[0]?.message ?? "Invalid skill payload",
@@ -176,6 +179,7 @@ skillsRoutes.put("/:id", async (c) => {
 
   const result = skillPayloadSchema.safeParse(rawPayload);
   if (!result.success) {
+    await rollbackUploadedMedia(uploadedMedia);
     return c.json(
       {
         error: result.error.issues[0]?.message ?? "Invalid skill payload",
@@ -198,6 +202,10 @@ skillsRoutes.put("/:id", async (c) => {
     .where(eq(schema.skills.id, id))
     .returning();
 
+  if (existing.image && existing.image !== updated.image) {
+    await cleanupUnusedMediaUrls([existing.image]);
+  }
+
   return c.json({
     data: serializeSkill(updated),
     uploadedMedia,
@@ -213,6 +221,10 @@ skillsRoutes.delete("/:id", async (c) => {
 
   if (!deleted) {
     return c.json({ error: "Skill not found" }, 404);
+  }
+
+  if (deleted.image) {
+    await cleanupUnusedMediaUrls([deleted.image]);
   }
 
   return c.json({ deleted: true, id: deleted.id });

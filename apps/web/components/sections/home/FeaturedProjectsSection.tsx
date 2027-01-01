@@ -14,14 +14,10 @@ import Blob from "@/components/ui/Blob";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { normalizeImageSrc } from "@/components/ui/ServeImage";
-import {
-  featuredProjects as defaultFeaturedProjects,
-  type FeaturedProject,
-} from "@/constants/featuredProjects";
 import type { CmsLandingPageData, CmsProject } from "@/services/cms";
 
 type StackedProjectCardProps = {
-  project: FeaturedProject | CmsProject;
+  project: CmsProject;
   index: number;
   total: number;
   progress: MotionValue<number>;
@@ -148,8 +144,9 @@ export default function FeaturedProjectsSection({
   };
   const actionLabel = section?.actionLabel || "All projects";
   const actionHref = section?.actionHref || "/projects";
-  const items =
-    projects && projects.length > 0 ? projects : defaultFeaturedProjects;
+  const items = projects ?? [];
+
+  if (items.length === 0) return null;
 
   return (
     <section

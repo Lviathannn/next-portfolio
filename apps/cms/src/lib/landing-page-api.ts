@@ -43,8 +43,16 @@ export async function saveLandingPage(
   values: LandingPageFormValues,
 ): Promise<SaveLandingPageResponse> {
   try {
+    const folders: Record<string, string> = {
+      ...LANDING_PAGE_MEDIA_FOLDERS,
+    };
+
+    values.hero.stackList.forEach((_, index) => {
+      folders[`hero.stackList.${index}.image`] = "marquee";
+    });
+
     const { formData } = buildMultipartFormData(values, {
-      folders: LANDING_PAGE_MEDIA_FOLDERS,
+      folders,
     });
 
     const { data } = await api.put<SaveLandingPageResponse>(

@@ -1,17 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { MediaItem } from "@/lib/media-api";
-import { MOCK_GALLERY_MEDIA } from "./mock-media";
+import { deleteMedia, listMedia, type MediaItem } from "@/lib/media-api";
 
-export const GALLERY_MEDIA_QUERY_KEY = ["gallery-media"] as const;
-
-let inMemoryMedia: MediaItem[] = [...MOCK_GALLERY_MEDIA];
+export const GALLERY_MEDIA_QUERY_KEY = ["media"] as const;
 
 export function useGalleryMediaQuery() {
   return useQuery<MediaItem[]>({
     queryKey: GALLERY_MEDIA_QUERY_KEY,
-    queryFn: async () => inMemoryMedia,
-    initialData: () => inMemoryMedia,
-    staleTime: Infinity,
+    queryFn: async () => {
+      const response = await listMedia();
+      return response.data;
+    },
   });
 }
 
@@ -20,13 +18,13 @@ export function useDeleteGalleryMediaMutation() {
 
   return useMutation({
     mutationFn: async (id: string): Promise<string> => {
-      inMemoryMedia = inMemoryMedia.filter((item) => item.id !== id);
+      await deleteMedia(id);
       return id;
     },
-    onSuccess: () => {
-      queryClient.setQueryData<MediaItem[]>(GALLERY_MEDIA_QUERY_KEY, [
-        ...inMemoryMedia,
-      ]);
+    onSuccess: (deletedId) => {
+      queryClient.setQueryData<MediaItem[]>(GALLERY_MEDIA_QUERY_KEY, (prev) =>
+        (prev ?? []).filter((item) => item.id !== deletedId),
+      );
     },
   });
 }

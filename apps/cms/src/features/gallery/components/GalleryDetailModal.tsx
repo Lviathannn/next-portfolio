@@ -171,19 +171,62 @@ export function GalleryDetailModal({
                     {display.url}
                   </dd>
                 </div>
+
+                {display.inUse &&
+                  display.usedBy &&
+                  display.usedBy.length > 0 && (
+                    <div className="col-span-2 space-y-1.5 border-t border-white/[0.06] pt-3 sm:col-span-3">
+                      <dt className="text-muted-foreground flex items-center gap-1.5">
+                        <span
+                          aria-hidden="true"
+                          className="bg-primary size-1.5 rounded-full"
+                        />
+                        Used in ({display.usedBy.length})
+                      </dt>
+                      <dd className="flex flex-wrap gap-1.5">
+                        {display.usedBy.map((ref, idx) => (
+                          <span
+                            key={`${ref.area}-${ref.label}-${idx}`}
+                            className="border-primary/25 bg-primary/8 text-foreground inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px]"
+                          >
+                            <span className="text-primary">{ref.area}</span>
+                            <span aria-hidden="true" className="text-white/25">
+                              ·
+                            </span>
+                            <span>{ref.label}</span>
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
               </dl>
             </div>
 
             <DialogFooter className="flex-wrap justify-between">
-              <Button
-                type="button"
-                variant="destructive"
-                size="default"
-                onClick={() => onRequestDelete(display)}
-              >
-                <Trash2 size={14} strokeWidth={1.75} />
-                <span>Delete</span>
-              </Button>
+              <div className="flex items-center gap-2.5">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="default"
+                  disabled={Boolean(display.inUse)}
+                  title={
+                    display.inUse
+                      ? "Asset is currently in use and cannot be deleted"
+                      : "Delete asset"
+                  }
+                  onClick={() => {
+                    if (!display.inUse) onRequestDelete(display);
+                  }}
+                >
+                  <Trash2 size={14} strokeWidth={1.75} />
+                  <span>Delete</span>
+                </Button>
+                {display.inUse && (
+                  <span className="text-muted-foreground font-mono text-[11px]">
+                    In use · detach before deleting
+                  </span>
+                )}
+              </div>
 
               <div className="flex items-center gap-2">
                 <Button

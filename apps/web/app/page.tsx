@@ -32,11 +32,6 @@ export default async function Home() {
   const portfolio = await getPublicPortfolio();
   const { landingPage, featuredProjects, skills, terminalCommands } = portfolio;
 
-  const heroStackSkills =
-    landingPage?.hero?.stackList && landingPage.hero.stackList.length > 0
-      ? resolveSkillsByKeys(skills, landingPage.hero.stackList)
-      : undefined;
-
   const statSkills = resolveSkillsByKeys(
     skills,
     landingPage?.experience?.skillsSet,
@@ -46,7 +41,6 @@ export default async function Home() {
     <main className="px-container py-container max-w-full overflow-x-clip xl:py-36">
       <MainSection
         hero={landingPage?.hero}
-        stackSkills={heroStackSkills}
         terminalCommands={terminalCommands}
         portfolio={portfolio}
       />

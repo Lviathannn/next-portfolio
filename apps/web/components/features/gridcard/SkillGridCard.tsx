@@ -3,8 +3,6 @@ import dynamic from "next/dynamic";
 import CardSkeleton from "@/components/ui/CardSkeleton";
 import type { CmsSkill } from "@/services/cms";
 import { GridCard } from "./GridCard";
-import { getClient } from "@/services/graphql/ApolloClient";
-import { GET_ALL_SKILL } from "@/services/graphql/hygraph-gql";
 
 const SkillCard = dynamic(() => import("../../ui/SkillCard"), {
   loading: () => <CardSkeleton />,
@@ -14,23 +12,8 @@ type Props = {
   skills?: CmsSkill[];
 };
 
-export default async function SkillGridCard({ skills }: Props) {
-  let iconUrls: string[] = [];
-
-  if (skills && skills.length > 0) {
-    iconUrls = skills.map((skill) => skill.image).filter(Boolean);
-  } else {
-    try {
-      const { data } = await getClient().query<SkillsData>({
-        query: GET_ALL_SKILL,
-      });
-      iconUrls = (data?.skills ?? [])
-        .map((skill) => skill?.image?.url)
-        .filter((url): url is string => Boolean(url));
-    } catch {
-      iconUrls = [];
-    }
-  }
+export default function SkillGridCard({ skills }: Props) {
+  const iconUrls = (skills ?? []).map((skill) => skill.image).filter(Boolean);
 
   return (
     <GridCard className="relative h-full max-h-full w-full">

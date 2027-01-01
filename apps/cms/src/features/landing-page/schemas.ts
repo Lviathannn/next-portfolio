@@ -95,6 +95,15 @@ const heroButtonSchema = z.object({
   url: z.string().trim().optional(),
 });
 
+const heroMarqueeItemSchema = z.object({
+  name: z.string().trim().min(1, "Brand name is required"),
+  image: mediaFieldSchema({
+    requiredMessage: "Logo image is required",
+    allowedMimeTypes: ALLOWED_IMAGE_MIME_TYPES,
+    typeMessage: "Logo must be JPEG, PNG, WebP, GIF, SVG, or AVIF",
+  }),
+});
+
 const socialItemSchema = z.object({
   icon: iconKeySchema,
   url: z.string().trim().min(1, "URL is required"),
@@ -147,7 +156,7 @@ export const landingPageSchema = z.object({
     title: z.string().trim().min(1, "Hero title is required"),
     subtitle: z.string().trim().min(1, "Hero subtitle is required"),
     description: z.string().trim().min(1, "Hero description is required"),
-    stackList: z.array(z.string().trim().min(1)),
+    stackList: z.array(heroMarqueeItemSchema),
     buttons: z.array(heroButtonSchema).min(1, "Add at least one button"),
   }),
   about: z.object({

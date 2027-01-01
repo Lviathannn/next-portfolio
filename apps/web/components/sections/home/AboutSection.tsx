@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { socials as defaultSocials } from "@/constants/dummy";
 import type { CmsLandingPageData } from "@/services/cms";
 import Image from "next/image";
-import AboutImage from "@/public/me.jpeg";
 
 type AboutSectionProps = {
   about?: CmsLandingPageData["about"];
@@ -24,14 +23,10 @@ export default function AboutSection({ about }: AboutSectionProps) {
   const bio =
     about?.description ||
     "I am a Frontend Engineer specializing in Next.js and TypeScript, with a strong foundation in JavaScript and modern web architecture. Skilled in designing and developing websites tailored to client requirements, with a focus on performance, scalability, and delivering exceptional user experiences.";
-  const cvUrl = about?.cv || "/myCV.pdf";
+  const cvUrl = about?.cv?.trim() || "";
   const buttonText = about?.button?.text || "Download CV";
   const buttonIcon = about?.button?.icon || "download";
   const imageSrc = normalizeImageSrc(about?.image);
-  const isCustomRemoteImage = Boolean(
-    imageSrc &&
-    (imageSrc.startsWith("http://") || imageSrc.startsWith("https://")),
-  );
 
   return (
     <section
@@ -57,21 +52,23 @@ export default function AboutSection({ about }: AboutSectionProps) {
             <p className="mt-5 text-slate-500 dark:text-slate-300">{bio}</p>
 
             <div className="mt-5 flex items-end gap-3">
-              <Button
-                className="hover:bg-accent_hover! bg-accent_primary! text-dark! mt-5 flex items-center gap-2 shadow-2xl"
-                size="lg"
-              >
-                <a
-                  href={cvUrl}
-                  download={cvUrl.startsWith("/") ? "myCV.pdf" : undefined}
-                  target={cvUrl.startsWith("http") ? "_blank" : undefined}
-                  rel={cvUrl.startsWith("http") ? "noreferrer" : undefined}
-                  className="dark:text-dark flex items-center gap-3 text-white"
+              {cvUrl && (
+                <Button
+                  className="hover:bg-accent_hover! bg-accent_primary! text-dark! mt-5 flex items-center gap-2 shadow-2xl"
+                  size="lg"
                 >
-                  <CmsIcon name={buttonIcon} size={18} strokeWidth={1.75} />
-                  {buttonText}
-                </a>
-              </Button>
+                  <a
+                    href={cvUrl}
+                    download={cvUrl.startsWith("/") ? "myCV.pdf" : undefined}
+                    target={cvUrl.startsWith("http") ? "_blank" : undefined}
+                    rel={cvUrl.startsWith("http") ? "noreferrer" : undefined}
+                    className="dark:text-dark flex items-center gap-3 text-white"
+                  >
+                    <CmsIcon name={buttonIcon} size={18} strokeWidth={1.75} />
+                    {buttonText}
+                  </a>
+                </Button>
+              )}
 
               {about?.socials && about.socials.length > 0
                 ? about.socials.map((social, idx) => (
@@ -118,11 +115,11 @@ export default function AboutSection({ about }: AboutSectionProps) {
           </article>
         </ScrollReveal>
         <ScrollReveal
-          className="relative aspect-square w-full max-w-xs overflow-hidden rounded-2xl lg:max-w-sm"
+          className="relative aspect-square w-full max-w-xs overflow-hidden rounded-2xl bg-slate-200/60 lg:max-w-sm dark:bg-white/5"
           direction="up"
           delay={0.16}
         >
-          {isCustomRemoteImage && imageSrc ? (
+          {imageSrc ? (
             <Image
               src={imageSrc}
               alt={profileName}
@@ -131,14 +128,14 @@ export default function AboutSection({ about }: AboutSectionProps) {
               className="object-cover object-top"
             />
           ) : (
-            <Image
-              src={AboutImage}
-              alt={profileName}
-              fill
-              sizes="(max-width: 1024px) 320px, 384px"
-              className="object-cover object-top"
-              placeholder="blur"
-            />
+            <div className="font-firacode flex h-full w-full items-center justify-center text-4xl font-semibold text-slate-400 dark:text-slate-600">
+              {profileName
+                .split(" ")
+                .slice(0, 2)
+                .map((word) => word[0])
+                .join("")
+                .toUpperCase()}
+            </div>
           )}
         </ScrollReveal>
       </div>

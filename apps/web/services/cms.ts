@@ -1,8 +1,4 @@
 import type { ProjectArticle } from "@portfolio/types";
-import {
-  getProjectArticleBySlug,
-  projectArticles,
-} from "@/constants/featuredProjects";
 
 export type CmsSectionHeader = {
   eyebrow: string;
@@ -11,12 +7,17 @@ export type CmsSectionHeader = {
   meta: string;
 };
 
+export type CmsHeroMarqueeItem = {
+  name: string;
+  image: string;
+};
+
 export type CmsLandingPageData = {
   hero: {
     title: string;
     subtitle: string;
     description: string;
-    stackList: string[];
+    stackList: (CmsHeroMarqueeItem | string)[];
     buttons: {
       variant: string;
       text: string;
@@ -203,8 +204,8 @@ export async function getPublicPortfolio(): Promise<PublicPortfolioPayload> {
   if (!data) {
     return {
       landingPage: null,
-      featuredProjects: projectArticles.filter((p) => p.featured),
-      projects: projectArticles,
+      featuredProjects: [],
+      projects: [],
       skills: [],
       terminalCommands: [],
     };
@@ -212,14 +213,10 @@ export async function getPublicPortfolio(): Promise<PublicPortfolioPayload> {
 
   return {
     landingPage: data.landingPage ?? null,
-    featuredProjects:
-      data.featuredProjects && data.featuredProjects.length > 0
-        ? data.featuredProjects
-        : projectArticles.filter((p) => p.featured),
-    projects:
-      data.projects && data.projects.length > 0
-        ? data.projects
-        : projectArticles,
+    featuredProjects: Array.isArray(data.featuredProjects)
+      ? data.featuredProjects
+      : [],
+    projects: Array.isArray(data.projects) ? data.projects : [],
     skills: Array.isArray(data.skills) ? data.skills : [],
     terminalCommands: Array.isArray(data.terminalCommands)
       ? data.terminalCommands
@@ -233,20 +230,15 @@ export async function getPublicLandingPage(): Promise<CmsLandingPageData | null>
 
 export async function getPublicProjects(): Promise<CmsProject[]> {
   const data = await fetchCmsJson<CmsProject[]>("/api/public/projects");
-  if (data && data.length > 0) {
-    return data;
-  }
-  return projectArticles;
+  return Array.isArray(data) ? data : [];
 }
 
 export async function getPublicProjectBySlug(
   slug: string,
 ): Promise<CmsProject | null> {
-  const data = await fetchCmsJson<CmsProject>(
+  return fetchCmsJson<CmsProject>(
     `/api/public/projects/${encodeURIComponent(slug)}`,
   );
-  if (data) return data;
-  return getProjectArticleBySlug(slug) ?? null;
 }
 
 export async function getPublicSkills(): Promise<CmsSkill[]> {

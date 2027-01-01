@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import {
   EDUCATION_TYPE_OPTIONS,
   EXPERIENCE_TYPE_OPTIONS,
-  SKILL_CATALOG_OPTIONS,
   TECH_STACK_SUGGESTIONS,
 } from "@/constants/catalog";
 import { useSkillsQuery } from "@/features/skills/skills-store";
@@ -30,7 +29,7 @@ export function ExperienceTab({ isEditing }: ExperienceTabProps) {
   const disabled = !isEditing;
 
   const skillOptions = useMemo(() => {
-    if (!skills || skills.length === 0) return SKILL_CATALOG_OPTIONS;
+    if (!skills || skills.length === 0) return [];
     return skills.map((skill) => ({
       value: skill.slug ?? skill.id,
       label: skill.name,

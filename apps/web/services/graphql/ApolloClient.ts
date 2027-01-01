@@ -1,4 +1,4 @@
-import { gitHubUrl, hygraphUrl, leetCodeUrl } from "@/constants/baseURL";
+import { gitHubUrl, leetCodeUrl } from "@/constants/baseURL";
 import { ApolloLink, HttpLink } from "@apollo/client";
 import {
   ApolloClient,
@@ -8,7 +8,6 @@ import {
 import { visit } from "graphql";
 
 const endpoints: Record<string, string> = {
-  hygraph: hygraphUrl,
   gitHub: gitHubUrl,
   leetCode: leetCodeUrl,
 };
@@ -37,7 +36,7 @@ export const { getClient } = registerApolloClient(() => {
 
     operation.setContext(
       ({ headers = {} }: { headers?: Record<string, string> }) => ({
-        uri: endpoints[apiName] ?? hygraphUrl,
+        uri: endpoints[apiName] ?? gitHubUrl,
         headers:
           apiName === "gitHub"
             ? {

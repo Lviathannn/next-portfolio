@@ -1,17 +1,14 @@
-import { useMemo } from "react";
 import { FieldArray, useFormikContext } from "formik";
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, ImageIcon, Plus, Trash2 } from "lucide-react";
 import {
   FormFieldIconSelect,
   FormFieldInput,
-  FormFieldMultiSelect,
+  FormFieldMedia,
   FormFieldSelect,
   FormFieldTextarea,
 } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { BUTTON_VARIANT_OPTIONS } from "@/constants/button-variants";
-import { SKILL_CATALOG_OPTIONS } from "@/constants/catalog";
-import { useSkillsQuery } from "@/features/skills/skills-store";
 import type { LandingPageFormValues } from "../schemas";
 import { ButtonPreviewStage } from "./ButtonPreviewStage";
 import { SectionRow } from "./SectionRow";
@@ -22,17 +19,7 @@ type HeroTabProps = {
 
 export function HeroTab({ isEditing }: HeroTabProps) {
   const { values } = useFormikContext<LandingPageFormValues>();
-  const { data: skills } = useSkillsQuery();
   const disabled = !isEditing;
-
-  const skillOptions = useMemo(() => {
-    if (!skills || skills.length === 0) return SKILL_CATALOG_OPTIONS;
-    return skills.map((skill) => ({
-      value: skill.slug ?? skill.id,
-      label: skill.name,
-      meta: skill.type,
-    }));
-  }, [skills]);
 
   return (
     <div className="divide-y divide-white/[0.07]">
@@ -64,19 +51,119 @@ export function HeroTab({ isEditing }: HeroTabProps) {
         />
       </SectionRow>
 
-      <SectionRow
-        title="Stack marquee"
-        description="Skills selected from the Skills catalog whose icons scroll across the hero brand marquee."
-        meta={`${String(values.hero.stackList.length).padStart(2, "0")}`}
-      >
-        <FormFieldMultiSelect
-          name="hero.stackList"
-          label="Stack List"
-          placeholder="Select skills from Skills catalog..."
-          options={skillOptions}
-          disabled={disabled}
-        />
-      </SectionRow>
+      <FieldArray name="hero.stackList">
+        {({ push, remove, swap }) => (
+          <SectionRow
+            title="Stack marquee"
+            description="Dedicated horizontal wordmark logos that scroll across the hero marquee. Selected files are uploaded to S3 storage when you click Save."
+            meta={`${String(values.hero.stackList.length).padStart(2, "0")}`}
+            action={
+              isEditing && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    push({
+                      name: "",
+                      image: "",
+                    })
+                  }
+                >
+                  <Plus size={14} strokeWidth={1.75} />
+                  Add logo
+                </Button>
+              )
+            }
+          >
+            {values.hero.stackList.length === 0 ? (
+              <p className="text-muted-foreground rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-xs">
+                No marquee logos configured. Add wide brand logos to display in
+                the hero marquee.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {values.hero.stackList.map((_, index) => (
+                  <div
+                    key={index}
+                    className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4"
+                  >
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground font-mono text-xs tabular-nums">
+                        Logo {String(index + 1).padStart(2, "0")}
+                      </span>
+
+                      {isEditing && (
+                        <div className="flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            disabled={index === 0}
+                            onClick={() => swap(index, index - 1)}
+                            aria-label="Move logo up"
+                            title="Move up"
+                            className="text-muted-foreground h-7 w-7"
+                          >
+                            <ChevronUp size={14} strokeWidth={1.75} />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            disabled={
+                              index === values.hero.stackList.length - 1
+                            }
+                            onClick={() => swap(index, index + 1)}
+                            aria-label="Move logo down"
+                            title="Move down"
+                            className="text-muted-foreground h-7 w-7"
+                          >
+                            <ChevronDown size={14} strokeWidth={1.75} />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => remove(index)}
+                            className="text-muted-foreground hover:text-destructive h-7 px-2 text-xs"
+                          >
+                            <Trash2 size={13} strokeWidth={1.5} />
+                            Remove
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <FormFieldInput
+                        name={`hero.stackList.${index}.name`}
+                        label="Brand name"
+                        placeholder="e.g. Next.js"
+                        disabled={disabled}
+                      />
+
+                      <FormFieldMedia
+                        name={`hero.stackList.${index}.image`}
+                        label="Logo image"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,image/avif"
+                        kind="image"
+                        disabled={disabled}
+                        labelRight={
+                          <span className="text-muted-foreground inline-flex items-center gap-1 font-mono text-[11px]">
+                            <ImageIcon size={12} strokeWidth={1.5} />
+                            Wordmark
+                          </span>
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </SectionRow>
+        )}
+      </FieldArray>
 
       <FieldArray name="hero.buttons">
         {({ push, remove }) => (

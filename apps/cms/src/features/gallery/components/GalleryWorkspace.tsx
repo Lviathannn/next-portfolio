@@ -393,7 +393,15 @@ export function GalleryWorkspace() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredItems.map((item) => {
             const isImage = item.resourceType === "image";
-            const isIconAsset = item.folder === "skills";
+            const isIconAsset =
+              item.folder === "skills" || item.folder === "marquee";
+            const isInUse = Boolean(item.inUse);
+            const usageSummary =
+              item.usedBy && item.usedBy.length > 0
+                ? item.usedBy
+                    .map((ref) => `${ref.area}: ${ref.label}`)
+                    .join(", ")
+                : "";
 
             return (
               <article
@@ -406,6 +414,18 @@ export function GalleryWorkspace() {
                   aria-label={`Inspect ${item.filename}`}
                   className="focus-visible:ring-ring relative flex aspect-[16/10] w-full cursor-pointer items-center justify-center overflow-hidden border-b border-white/[0.07] bg-[#0b0d12] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                 >
+                  {isInUse && (
+                    <span
+                      title={`Used in ${usageSummary}`}
+                      className="text-primary absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#0b0d12]/90 px-2 py-0.5 font-mono text-[10px] font-medium backdrop-blur-sm"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="bg-primary size-1.5 rounded-full"
+                      />
+                      In use
+                    </span>
+                  )}
                   {isImage ? (
                     <img
                       src={item.url}
@@ -414,7 +434,7 @@ export function GalleryWorkspace() {
                       className={cn(
                         "transition-transform duration-200 group-hover:scale-[1.03]",
                         isIconAsset
-                          ? "h-16 w-16 object-contain"
+                          ? "max-h-16 max-w-[72%] object-contain"
                           : "h-full w-full object-cover object-top",
                       )}
                     />
@@ -482,10 +502,25 @@ export function GalleryWorkspace() {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => setPendingDeleteItem(item)}
-                      aria-label={`Delete ${item.filename}`}
-                      title="Delete file"
-                      className="hover:bg-destructive/15 hover:text-destructive size-8"
+                      disabled={isInUse}
+                      onClick={() => {
+                        if (!isInUse) setPendingDeleteItem(item);
+                      }}
+                      aria-label={
+                        isInUse
+                          ? `${item.filename} is currently in use and cannot be deleted`
+                          : `Delete ${item.filename}`
+                      }
+                      title={
+                        isInUse
+                          ? `In use (${usageSummary}) — remove from content first to delete`
+                          : "Delete file"
+                      }
+                      className={cn(
+                        "size-8",
+                        !isInUse &&
+                          "hover:bg-destructive/15 hover:text-destructive",
+                      )}
                     >
                       <Trash2 size={14} strokeWidth={1.5} />
                     </Button>

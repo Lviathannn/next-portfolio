@@ -3,7 +3,11 @@ import { zValidator } from "@hono/zod-validator";
 import { db, desc, eq, schema } from "@portfolio/db";
 import { z } from "zod";
 import { deleteFromS3, isS3Configured } from "../lib/s3";
-import { MediaUploadError, uploadAndPersistMedia } from "../lib/media-service";
+import {
+  MediaUploadError,
+  collectMediaUsageMap,
+  uploadAndPersistMedia,
+} from "../lib/media-service";
 import { requireAuth, type AppVariables } from "../middleware/auth";
 
 const updateMediaSchema = z.object({
@@ -18,19 +22,28 @@ mediaRoutes.use("*", requireAuth);
 mediaRoutes.get("/", async (c) => {
   const typeFilter = c.req.query("type");
 
-  const rows = typeFilter
-    ? await db
-        .select()
-        .from(schema.media)
-        .where(eq(schema.media.resourceType, typeFilter))
-        .orderBy(desc(schema.media.createdAt))
-    : await db
-        .select()
-        .from(schema.media)
-        .orderBy(desc(schema.media.createdAt));
+  const [rows, usageMap] = await Promise.all([
+    typeFilter
+      ? db
+          .select()
+          .from(schema.media)
+          .where(eq(schema.media.resourceType, typeFilter))
+          .orderBy(desc(schema.media.createdAt))
+      : db.select().from(schema.media).orderBy(desc(schema.media.createdAt)),
+    collectMediaUsageMap(),
+  ]);
+
+  const enriched = rows.map((row) => {
+    const usedBy = usageMap.get(row.url) ?? [];
+    return {
+      ...row,
+      inUse: usedBy.length > 0,
+      usedBy,
+    };
+  });
 
   return c.json({
-    data: rows,
+    data: enriched,
     configured: isS3Configured(),
   });
 });
@@ -93,6 +106,18 @@ mediaRoutes.delete("/:id", async (c) => {
 
   if (!existing) {
     return c.json({ error: "Media item not found" }, 404);
+  }
+
+  const usageMap = await collectMediaUsageMap();
+  const usedBy = usageMap.get(existing.url) ?? [];
+  if (usedBy.length > 0) {
+    return c.json(
+      {
+        error: `Asset is currently in use (${usedBy.map((u) => u.label).join(", ")}) and cannot be deleted.`,
+        usedBy,
+      },
+      409,
+    );
   }
 
   if (isS3Configured()) {

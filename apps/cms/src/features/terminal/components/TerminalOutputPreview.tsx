@@ -1,6 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { Download, ExternalLink } from "lucide-react";
 import { defaultLandingPageValues } from "@/features/landing-page/defaults";
-import { MOCK_PROJECTS } from "@/features/projects/mock-projects";
+import { useProjectsQuery } from "@/features/projects/projects-store";
+import { useSkillsQuery } from "@/features/skills/skills-store";
+import { getLandingPage } from "@/lib/landing-page-api";
 import type { TerminalCommandFormValues } from "../schemas";
 import type { TerminalBoundSource } from "../types";
 
@@ -29,6 +32,15 @@ function BoundSourcePreview({
   source: TerminalBoundSource;
   heading: string;
 }) {
+  const { data: landingPageRes } = useQuery({
+    queryKey: ["landing-page"],
+    queryFn: getLandingPage,
+  });
+  const { data: skills = [] } = useSkillsQuery();
+  const { data: projects = [] } = useProjectsQuery();
+
+  const lp = landingPageRes?.data ?? defaultLandingPageValues;
+
   switch (source) {
     case "about":
       return (
@@ -37,16 +49,7 @@ function BoundSourcePreview({
             <p className="text-primary mb-1 font-semibold">
               {heading || "About Me"} :
             </p>
-            <p className="text-slate-300">
-              {defaultLandingPageValues.about.description}
-            </p>
-          </div>
-          <div>
-            <p className="text-primary mb-1 font-semibold">Languages :</p>
-            <ul className="space-y-0.5 text-slate-300">
-              <li>• Indonesian — Native or Bilingual</li>
-              <li>• English — Basic</li>
-            </ul>
+            <p className="text-slate-300">{lp.about.description}</p>
           </div>
         </div>
       );
@@ -57,9 +60,9 @@ function BoundSourcePreview({
           <p className="text-primary font-semibold">
             {heading || "Work Experience"} :
           </p>
-          {defaultLandingPageValues.experience.items.map((exp) => (
+          {lp.experience.items.map((exp, idx) => (
             <div
-              key={exp.company}
+              key={`${exp.company}-${idx}`}
               className="border-primary/40 border-l-2 pl-3"
             >
               <p className="font-semibold text-white">
@@ -69,8 +72,8 @@ function BoundSourcePreview({
                 {exp.startDate} – {exp.endDate} · {exp.location}
               </p>
               <ul className="mt-1 list-disc space-y-0.5 pl-4 text-slate-300">
-                {exp.jobdesks.slice(0, 2).map((item) => (
-                  <li key={item}>{item}</li>
+                {exp.jobdesks.slice(0, 2).map((item, jIdx) => (
+                  <li key={jIdx}>{item}</li>
                 ))}
               </ul>
             </div>
@@ -84,9 +87,9 @@ function BoundSourcePreview({
           <p className="text-primary font-semibold">
             {heading || "Education"} :
           </p>
-          {defaultLandingPageValues.experience.educations.map((edu) => (
+          {lp.experience.educations.map((edu, idx) => (
             <div
-              key={edu.institution}
+              key={`${edu.institution}-${idx}`}
               className="border-primary/40 border-l-2 pl-3"
             >
               <p className="font-semibold text-white">
@@ -106,36 +109,32 @@ function BoundSourcePreview({
         </div>
       );
 
-    case "skills":
+    case "skills": {
+      const grouped = new Map<string, string[]>();
+      for (const skill of skills) {
+        const list = grouped.get(skill.type) ?? [];
+        list.push(skill.name);
+        grouped.set(skill.type, list);
+      }
+      const entries = Array.from(grouped.entries());
+
       return (
         <div className="space-y-2">
           <p className="text-primary font-semibold">{heading || "Skills"} :</p>
-          {[
-            {
-              category: "Language",
-              items: ["HTML", "CSS", "JavaScript", "TypeScript"],
-            },
-            {
-              category: "Framework",
-              items: ["React.js", "Next.js", "React Native"],
-            },
-            {
-              category: "Styling",
-              items: ["Tailwind CSS", "Shadcn UI", "Motion"],
-            },
-            {
-              category: "Build Tools",
-              items: ["PNPM", "Vite", "Turborepo"],
-            },
-          ].map((group) => (
-            <div key={group.category}>
-              <span className="text-sky-300">{group.category}</span>
-              <span className="text-slate-500"> : </span>
-              <span className="text-slate-200">{group.items.join(", ")}</span>
-            </div>
-          ))}
+          {entries.length === 0 ? (
+            <p className="text-slate-500">No skills added yet.</p>
+          ) : (
+            entries.map(([category, items]) => (
+              <div key={category}>
+                <span className="text-sky-300">{category}</span>
+                <span className="text-slate-500"> : </span>
+                <span className="text-slate-200">{items.join(", ")}</span>
+              </div>
+            ))
+          )}
         </div>
       );
+    }
 
     case "projects":
       return (
@@ -143,16 +142,20 @@ function BoundSourcePreview({
           <p className="text-primary font-semibold">
             {heading || "Projects"} :
           </p>
-          <ul className="space-y-1">
-            {MOCK_PROJECTS.slice(0, 6).map((project) => (
-              <li key={project.id} className="flex items-center gap-2">
-                <span className="text-slate-200">{project.title}</span>
-                <span className="text-[11px] text-slate-500">
-                  ({project.year})
-                </span>
-              </li>
-            ))}
-          </ul>
+          {projects.length === 0 ? (
+            <p className="text-slate-500">No projects added yet.</p>
+          ) : (
+            <ul className="space-y-1">
+              {projects.slice(0, 6).map((project) => (
+                <li key={project.id} className="flex items-center gap-2">
+                  <span className="text-slate-200">{project.title}</span>
+                  <span className="text-[11px] text-slate-500">
+                    ({project.year})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       );
 
@@ -161,10 +164,15 @@ function BoundSourcePreview({
         <div className="space-y-1.5">
           <p className="text-primary font-semibold">{heading || "Contact"} :</p>
           <ul className="space-y-1">
-            {defaultLandingPageValues.contact.information.map((item) => (
-              <li key={item.title} className="flex items-center gap-2">
+            {lp.contact.information.map((item, idx) => (
+              <li
+                key={`${item.title}-${idx}`}
+                className="flex items-center gap-2"
+              >
                 <span className="text-primary w-20 shrink-0">{item.title}</span>
-                <span className="truncate text-slate-300">{item.url}</span>
+                <span className="truncate text-slate-300">
+                  {item.value || item.url}
+                </span>
               </li>
             ))}
           </ul>
@@ -178,8 +186,7 @@ function BoundSourcePreview({
             {heading || "Curriculum Vitae"} :
           </p>
           <p className="text-slate-300">
-            {defaultLandingPageValues.about.title} —{" "}
-            {defaultLandingPageValues.hero.subtitle}
+            {lp.about.title} — {lp.hero.subtitle}
           </p>
           <div className="flex flex-wrap gap-4 pt-0.5">
             <span className="text-primary inline-flex items-center gap-1.5 underline underline-offset-4">

@@ -64,9 +64,7 @@ export function useCreateProjectMutation() {
           uploadedMedia: MediaItem[];
         }>("/api/projects", formData);
 
-        if (data.uploadedMedia.length > 0) {
-          await queryClient.invalidateQueries({ queryKey: ["media"] });
-        }
+        await queryClient.invalidateQueries({ queryKey: ["media"] });
 
         return data.data;
       } catch (error) {
@@ -103,9 +101,7 @@ export function useUpdateProjectMutation() {
           uploadedMedia: MediaItem[];
         }>(`/api/projects/${encodeURIComponent(slug)}`, formData);
 
-        if (data.uploadedMedia.length > 0) {
-          await queryClient.invalidateQueries({ queryKey: ["media"] });
-        }
+        await queryClient.invalidateQueries({ queryKey: ["media"] });
 
         return data.data;
       } catch (error) {
@@ -142,6 +138,56 @@ export function useDeleteProjectMutation() {
         cachedProjects = next;
         return next;
       });
+      void queryClient.invalidateQueries({ queryKey: ["media"] });
+    },
+  });
+}
+
+export function useReorderProjectsMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (
+      orderedProjects: ProjectRecord[],
+    ): Promise<ProjectRecord[]> => {
+      try {
+        const { data } = await api.patch<{ data: ProjectRecord[] }>(
+          "/api/projects/reorder",
+          {
+            orderedIds: orderedProjects.map((project) => project.id),
+          },
+        );
+        return data.data;
+      } catch (error) {
+        throw extractApiError(error, "Failed to save project order");
+      }
+    },
+    onMutate: async (orderedProjects) => {
+      await queryClient.cancelQueries({ queryKey: PROJECTS_QUERY_KEY });
+      const previous =
+        queryClient.getQueryData<ProjectRecord[]>(PROJECTS_QUERY_KEY);
+      queryClient.setQueryData<ProjectRecord[]>(
+        PROJECTS_QUERY_KEY,
+        orderedProjects,
+      );
+      cachedProjects = orderedProjects;
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData<ProjectRecord[]>(
+          PROJECTS_QUERY_KEY,
+          context.previous,
+        );
+        cachedProjects = context.previous;
+      }
+    },
+    onSuccess: (savedProjects) => {
+      queryClient.setQueryData<ProjectRecord[]>(
+        PROJECTS_QUERY_KEY,
+        savedProjects,
+      );
+      cachedProjects = savedProjects;
     },
   });
 }

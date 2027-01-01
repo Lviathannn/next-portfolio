@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { useFormikContext } from "formik";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { FormFieldInput, FormFieldMultiSelect } from "@/components/form";
-import { PROJECT_CATALOG_OPTIONS } from "@/constants/catalog";
 import { useProjectsQuery } from "@/features/projects/projects-store";
 import type { LandingPageFormValues } from "../schemas";
 import { SectionHeaderFields } from "./SectionHeaderFields";
@@ -18,7 +17,7 @@ export function FeaturedProjectTab({ isEditing }: FeaturedProjectTabProps) {
   const disabled = !isEditing;
 
   const projectOptions = useMemo(() => {
-    if (!projects || projects.length === 0) return PROJECT_CATALOG_OPTIONS;
+    if (!projects || projects.length === 0) return [];
     return projects.map((project) => ({
       value: project.slug,
       label: project.title,

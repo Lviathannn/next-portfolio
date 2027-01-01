@@ -1,6 +1,11 @@
 import crypto from "node:crypto";
-import { db, schema, type MediaRecord } from "@portfolio/db";
-import { isS3Configured, uploadBufferToS3 } from "./s3";
+import { db, eq, inArray, schema, type MediaRecord } from "@portfolio/db";
+import { deleteFromS3, isS3Configured, uploadBufferToS3 } from "./s3";
+
+export type MediaUsageRef = {
+  area: "Landing Page" | "Projects" | "Skills" | "Terminal";
+  label: string;
+};
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
@@ -245,4 +250,208 @@ export async function processMultipartFormPayload<
   }
 
   return { payload, uploadedMedia };
+}
+
+function normalizeUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function extractHtmlUrls(html: string | null | undefined): string[] {
+  if (!html) return [];
+  const urls: string[] = [];
+  const attrRegex = /(?:src|href)=["']([^"']+)["']/gi;
+  let match: RegExpExecArray | null;
+  while ((match = attrRegex.exec(html)) !== null) {
+    const cleaned = normalizeUrl(match[1]);
+    if (cleaned) urls.push(cleaned);
+  }
+  return urls;
+}
+
+export function extractLandingPageMediaEntries(
+  content: unknown,
+): { url: string; label: string }[] {
+  if (!content || typeof content !== "object" || Array.isArray(content)) {
+    return [];
+  }
+
+  const record = content as Record<string, unknown>;
+  const entries: { url: string; label: string }[] = [];
+
+  const about = record.about as Record<string, unknown> | undefined;
+  const aboutImage = normalizeUrl(about?.image);
+  if (aboutImage) {
+    entries.push({ url: aboutImage, label: "About · Portrait" });
+  }
+
+  const aboutCv = normalizeUrl(about?.cv);
+  if (aboutCv) {
+    entries.push({ url: aboutCv, label: "About · CV" });
+  }
+
+  const hero = record.hero as Record<string, unknown> | undefined;
+  if (Array.isArray(hero?.stackList)) {
+    for (const item of hero.stackList) {
+      if (item && typeof item === "object" && !Array.isArray(item)) {
+        const entry = item as Record<string, unknown>;
+        const image = normalizeUrl(entry.image);
+        if (image) {
+          const name =
+            typeof entry.name === "string" && entry.name.trim()
+              ? entry.name.trim()
+              : "Logo";
+          entries.push({ url: image, label: `Hero Marquee · ${name}` });
+        }
+      }
+    }
+  }
+
+  return entries;
+}
+
+export async function collectMediaUsageMap(): Promise<
+  Map<string, MediaUsageRef[]>
+> {
+  const [landingRows, projectRows, skillRows, commandRows] = await Promise.all([
+    db.select({ content: schema.landingPage.content }).from(schema.landingPage),
+    db
+      .select({
+        title: schema.projects.title,
+        thumbnail: schema.projects.thumbnail,
+        images: schema.projects.images,
+        contentHtml: schema.projects.contentHtml,
+      })
+      .from(schema.projects),
+    db
+      .select({ name: schema.skills.name, image: schema.skills.image })
+      .from(schema.skills),
+    db
+      .select({
+        command: schema.terminalCommands.command,
+        links: schema.terminalCommands.links,
+        richTextHtml: schema.terminalCommands.richTextHtml,
+      })
+      .from(schema.terminalCommands),
+  ]);
+
+  const usageMap = new Map<string, MediaUsageRef[]>();
+
+  const addUsage = (rawUrl: unknown, ref: MediaUsageRef) => {
+    const url = normalizeUrl(rawUrl);
+    if (!url) return;
+    const list = usageMap.get(url) ?? [];
+    if (
+      !list.some((item) => item.area === ref.area && item.label === ref.label)
+    ) {
+      list.push(ref);
+      usageMap.set(url, list);
+    }
+  };
+
+  for (const row of landingRows) {
+    for (const entry of extractLandingPageMediaEntries(row.content)) {
+      addUsage(entry.url, { area: "Landing Page", label: entry.label });
+    }
+  }
+
+  for (const project of projectRows) {
+    const ref: MediaUsageRef = { area: "Projects", label: project.title };
+    addUsage(project.thumbnail, ref);
+    if (Array.isArray(project.images)) {
+      for (const img of project.images) {
+        addUsage(img, ref);
+      }
+    }
+    for (const htmlUrl of extractHtmlUrls(project.contentHtml)) {
+      addUsage(htmlUrl, ref);
+    }
+  }
+
+  for (const skill of skillRows) {
+    addUsage(skill.image, { area: "Skills", label: skill.name });
+  }
+
+  for (const cmd of commandRows) {
+    const ref: MediaUsageRef = { area: "Terminal", label: `$ ${cmd.command}` };
+    if (Array.isArray(cmd.links)) {
+      for (const link of cmd.links) {
+        addUsage(link?.href, ref);
+      }
+    }
+    for (const htmlUrl of extractHtmlUrls(cmd.richTextHtml)) {
+      addUsage(htmlUrl, ref);
+    }
+  }
+
+  return usageMap;
+}
+
+/**
+ * Deletes candidate media URLs from S3 storage and `schema.media` ONLY if they are
+ * no longer referenced anywhere across Landing Page, Projects, Skills, or Terminal.
+ */
+export async function cleanupUnusedMediaUrls(
+  candidateUrls: Iterable<string | null | undefined>,
+): Promise<string[]> {
+  const uniqueCandidates = Array.from(
+    new Set(
+      Array.from(candidateUrls)
+        .map((url) => normalizeUrl(url))
+        .filter((url): url is string => Boolean(url)),
+    ),
+  );
+
+  if (uniqueCandidates.length === 0) return [];
+
+  const usageMap = await collectMediaUsageMap();
+  const unusedUrls = uniqueCandidates.filter(
+    (url) => (usageMap.get(url)?.length ?? 0) === 0,
+  );
+
+  if (unusedUrls.length === 0) return [];
+
+  const mediaRows = await db
+    .select()
+    .from(schema.media)
+    .where(inArray(schema.media.url, unusedUrls));
+
+  const removedIds: string[] = [];
+
+  for (const row of mediaRows) {
+    if (isS3Configured()) {
+      try {
+        await deleteFromS3(row.publicId);
+      } catch (err) {
+        console.warn(
+          `[media-cleanup] Failed to delete S3 object "${row.publicId}":`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+    }
+    await db.delete(schema.media).where(eq(schema.media.id, row.id));
+    removedIds.push(row.id);
+  }
+
+  return removedIds;
+}
+
+/**
+ * Cleans up freshly uploaded media files if the enclosing request fails validation.
+ */
+export async function rollbackUploadedMedia(
+  uploadedMedia: MediaRecord[],
+): Promise<void> {
+  if (uploadedMedia.length === 0) return;
+  for (const row of uploadedMedia) {
+    if (isS3Configured()) {
+      try {
+        await deleteFromS3(row.publicId);
+      } catch {
+        // Best-effort rollback
+      }
+    }
+    await db.delete(schema.media).where(eq(schema.media.id, row.id));
+  }
 }

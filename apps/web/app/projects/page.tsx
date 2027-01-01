@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import ProjectsList from "@/components/features/projectsList/ProjectsList";
 import Blob from "@/components/ui/Blob";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { getPublicProjects } from "@/services/cms";
 
 export const revalidate = 60;
@@ -19,24 +20,13 @@ export default async function ProjectsPage() {
     <main className="px-container relative min-h-screen overflow-x-clip pt-28 pb-24 lg:pt-36 lg:pb-32">
       <section className="relative z-10 flex w-full flex-col gap-12">
         <ScrollReveal direction="up">
-          <header className="flex flex-col justify-between gap-4 pb-8 sm:flex-row sm:items-end">
-            <div className="max-w-3xl">
-              <p className="font-firacode text-accent_hover dark:text-accent_primary text-[13px] font-medium">
-                Selected work
-              </p>
-              <h1 className="mt-3 text-3xl leading-[1.08] font-medium tracking-[-0.03em] text-slate-900 sm:text-5xl dark:text-white">
-                Projects
-              </h1>
-              <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                Web applications, company sites, and interactive experiments.
-                Each entry includes a full technical write-up.
-              </p>
-            </div>
-
-            <p className="font-firacode shrink-0 text-[13px] text-slate-500 tabular-nums dark:text-slate-400">
-              {String(projects.length).padStart(2, "0")} projects
-            </p>
-          </header>
+          <SectionTitle
+            as="h1"
+            eyebrow="Selected work"
+            meta={`${String(projects.length).padStart(2, "0")} projects`}
+            title="Projects"
+            description="Web applications, company sites, and interactive experiments. Each entry includes a full technical write-up."
+          />
         </ScrollReveal>
 
         <ProjectsList projects={projects} />

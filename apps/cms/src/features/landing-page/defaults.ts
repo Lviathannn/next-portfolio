@@ -6,13 +6,7 @@ export const defaultLandingPageValues: LandingPageFormValues = {
     subtitle: "Frontend Engineer",
     description:
       "Frontend Engineer specializing in Next.js and TypeScript, focused on building fast, maintainable web applications with refined user experiences.",
-    stackList: [
-      "nextjs",
-      "tailwindcss",
-      "postgresql",
-      "turborepo",
-      "tanstack-query",
-    ],
+    stackList: [],
     buttons: [
       {
         variant: "default",
@@ -38,7 +32,7 @@ export const defaultLandingPageValues: LandingPageFormValues = {
     title: "Muhammad Asrul Rifa Anwar",
     description:
       "I am a Frontend Engineer specializing in Next.js and TypeScript, with a strong foundation in JavaScript and modern web architecture. Skilled in designing and developing websites tailored to client requirements, focused on performance, scalability, and user experience.",
-    cv: "/myCV.pdf",
+    cv: "",
     button: {
       text: "Download CV",
       icon: "download",
@@ -61,7 +55,7 @@ export const defaultLandingPageValues: LandingPageFormValues = {
         alt: "Instagram profile",
       },
     ],
-    image: "/me.jpeg",
+    image: "",
   },
   experience: {
     sectionHeader: {

@@ -5,15 +5,14 @@ import ScrollReveal from "@/components/ui/ScrollReveal";
 import Blob from "../../ui/Blob";
 import Brand from "@/components/features/brand/Brand";
 import type {
+  CmsHeroMarqueeItem,
   CmsLandingPageData,
-  CmsSkill,
   CmsTerminalCommand,
   PublicPortfolioPayload,
 } from "@/services/cms";
 
 type Props = {
   hero?: CmsLandingPageData["hero"];
-  stackSkills?: CmsSkill[];
   terminalCommands?: CmsTerminalCommand[];
   portfolio?: PublicPortfolioPayload;
 };
@@ -51,17 +50,29 @@ function renderHeroTitle(title: string) {
   return <>{title} </>;
 }
 
+function resolveMarqueeItems(
+  stackList?: CmsLandingPageData["hero"]["stackList"],
+): CmsHeroMarqueeItem[] | undefined {
+  if (!Array.isArray(stackList) || stackList.length === 0) return undefined;
+
+  const items = stackList.filter(
+    (item): item is CmsHeroMarqueeItem =>
+      Boolean(item) &&
+      typeof item === "object" &&
+      typeof item.image === "string" &&
+      item.image.trim().length > 0,
+  );
+
+  return items.length > 0 ? items : undefined;
+}
+
 export default function MainSection({
   hero,
-  stackSkills,
   terminalCommands,
   portfolio,
 }: Props) {
   const data = hero ?? DEFAULT_HERO;
-  const brandItems =
-    stackSkills && stackSkills.length > 0
-      ? stackSkills.map((skill) => ({ name: skill.name, image: skill.image }))
-      : undefined;
+  const brandItems = resolveMarqueeItems(data.stackList);
 
   return (
     <section className="relative w-full">
