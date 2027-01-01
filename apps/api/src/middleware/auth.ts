@@ -10,7 +10,7 @@ export const attachSession: MiddlewareHandler<{
   Variables: AppVariables;
 }> = async (c, next) => {
   const session = await auth.api.getSession({
-    headers: c.req.raw.headers,
+    headers: new Headers(c.req.header()),
   });
 
   c.set("user", session?.user ?? null);

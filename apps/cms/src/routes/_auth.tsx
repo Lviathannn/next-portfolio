@@ -44,7 +44,7 @@ function AuthLayout() {
           </Suspense>
         </div>
 
-        <footer className="border-border text-muted-foreground flex items-center justify-center border-t pt-6 font-mono text-xs">
+        <footer className="text-muted-foreground flex items-center justify-center pt-6 font-mono text-xs">
           &copy; 2026 Muhammad Asrul. All rights reserved.
         </footer>
       </main>
