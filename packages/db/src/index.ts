@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import * as schema from "./schema";
+import * as schema from "./schema/index.js";
 
 export function createDb(connectionString = process.env.DATABASE_URL) {
   const pool = new Pool({
@@ -14,7 +14,7 @@ export const db = createDb();
 export type Database = typeof db;
 
 export * from "drizzle-orm";
-export * as schema from "./schema";
+export * as schema from "./schema/index.js";
 export type {
   LandingPageRecord,
   MediaRecord,
@@ -30,4 +30,4 @@ export type {
   TerminalKeyValueRowDb,
   TerminalLinkItemDb,
   TerminalTimelineItemDb,
-} from "./schema";
+} from "./schema/index.js";

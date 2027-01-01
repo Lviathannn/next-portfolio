@@ -2,13 +2,13 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { db, desc, eq, schema } from "@portfolio/db";
 import { z } from "zod";
-import { deleteFromS3, isS3Configured } from "../lib/s3";
+import { deleteFromS3, isS3Configured } from "../lib/s3.js";
 import {
   MediaUploadError,
   collectMediaUsageMap,
   uploadAndPersistMedia,
-} from "../lib/media-service";
-import { requireAuth, type AppVariables } from "../middleware/auth";
+} from "../lib/media-service.js";
+import { requireAuth, type AppVariables } from "../middleware/auth.js";
 
 const updateMediaSchema = z.object({
   filename: z.string().trim().min(1).max(160).optional(),

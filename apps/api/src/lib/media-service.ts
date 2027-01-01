@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { db, eq, inArray, schema, type MediaRecord } from "@portfolio/db";
-import { deleteFromS3, isS3Configured, uploadBufferToS3 } from "./s3";
+import { deleteFromS3, isS3Configured, uploadBufferToS3 } from "./s3.js";
 
 export type MediaUsageRef = {
   area: "Landing Page" | "Projects" | "Skills" | "Terminal";

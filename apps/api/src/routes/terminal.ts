@@ -14,7 +14,7 @@ import {
   type TerminalLinkItemDb,
   type TerminalTimelineItemDb,
 } from "@portfolio/db";
-import { requireAuth, type AppVariables } from "../middleware/auth";
+import { requireAuth, type AppVariables } from "../middleware/auth.js";
 
 const RESERVED_COMMANDS = new Set(["help", "clear"]);
 

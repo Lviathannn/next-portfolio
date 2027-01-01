@@ -15,8 +15,8 @@ import {
   cleanupUnusedMediaUrls,
   processMultipartFormPayload,
   rollbackUploadedMedia,
-} from "../lib/media-service";
-import { requireAuth, type AppVariables } from "../middleware/auth";
+} from "../lib/media-service.js";
+import { requireAuth, type AppVariables } from "../middleware/auth.js";
 
 const skillPayloadSchema = z.object({
   name: z.string().trim().min(1).max(60),

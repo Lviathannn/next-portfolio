@@ -1,19 +1,19 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-import { env } from "./env";
-import { auth } from "./lib/auth";
+import { env } from "./env.js";
+import { auth } from "./lib/auth.js";
 import {
   attachSession,
   requireAuth,
   type AppVariables,
-} from "./middleware/auth";
-import { landingPageRoutes } from "./routes/landing-page";
-import { mediaRoutes } from "./routes/media";
-import { projectsRoutes } from "./routes/projects";
-import { publicRoutes } from "./routes/public";
-import { skillsRoutes } from "./routes/skills";
-import { terminalRoutes } from "./routes/terminal";
+} from "./middleware/auth.js";
+import { landingPageRoutes } from "./routes/landing-page.js";
+import { mediaRoutes } from "./routes/media.js";
+import { projectsRoutes } from "./routes/projects.js";
+import { publicRoutes } from "./routes/public.js";
+import { skillsRoutes } from "./routes/skills.js";
+import { terminalRoutes } from "./routes/terminal.js";
 
 const allowedOrigins = env.CORS_ORIGIN.split(",")
   .map((origin) => origin.trim())

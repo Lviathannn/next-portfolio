@@ -8,7 +8,7 @@ import {
   isS3Configured,
   sanitizeFolder,
   uploadBufferToS3,
-} from "../lib/s3";
+} from "../lib/s3.js";
 
 const FORCE = process.argv.includes("--force");
 const WEB_PUBLIC_DIR = path.resolve(process.cwd(), "../web/public");

@@ -8,7 +8,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
-import { env } from "../env";
+import { env } from "../env.js";
 
 export function isS3Configured(): boolean {
   return Boolean(

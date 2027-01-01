@@ -2,7 +2,7 @@ import "dotenv/config";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db, schema } from "@portfolio/db";
-import { env } from "../env";
+import { env } from "../env.js";
 
 async function seedAdmin() {
   const existingUsers = await db.select().from(schema.user).limit(1);

@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from "hono";
-import { auth, type AuthSession } from "../lib/auth";
+import { auth, type AuthSession } from "../lib/auth.js";
 
 export type AppVariables = {
   user: AuthSession["user"] | null;
